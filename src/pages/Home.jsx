@@ -57,7 +57,7 @@ export default function Home() {
               Premium cab service in Delhi NCR
             </div>
 
-            <h1 className="max-w-2xl text-4xl font-extrabold leading-tight sm:text-6xl">
+            <h1 className="max-w-2xl text-4xl font-extrabold leading-[1.12] sm:text-5xl md:text-6xl">
               Your journey,
               <span className="block text-brand-orange">
                 our responsibility.
@@ -76,7 +76,7 @@ export default function Home() {
               </Button>
             </div>
 
-            <div className="mt-10 flex flex-wrap gap-6 text-sm text-slate-200">
+            <div className="mt-8 grid grid-cols-1 gap-4 text-sm text-slate-200 min-[420px]:grid-cols-3 min-[420px]:gap-3 sm:mt-10 sm:gap-6">
               <span className="flex items-center gap-2">
                 <ShieldCheck className="text-orange-300" size={19} />
                 Safe rides
@@ -235,13 +235,13 @@ export default function Home() {
             </Button>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2">
             {cars.slice(0, 4).map((car) => (
               <img
                 key={car.id}
                 src={car.image}
                 alt={car.name}
-                className="h-48 w-full rounded-2xl object-cover shadow-sm sm:h-56"
+                className="h-52 w-full rounded-2xl object-cover shadow-sm min-[420px]:h-44 sm:h-56"
               />
             ))}
           </div>

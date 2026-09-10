@@ -7,6 +7,7 @@ export default function Button({
   variant = "primary",
   className = "",
   onClick,
+  disabled = false,
 }) {
   const styles = variant === "secondary" ? "btn-secondary" : "btn-primary";
 
@@ -19,7 +20,7 @@ export default function Button({
   }
 
   return (
-    <button type={type} onClick={onClick} className={`${styles} ${className}`}>
+    <button type={type} onClick={onClick} disabled={disabled} className={`${styles} ${className}`}>
       {children}
     </button>
   );
