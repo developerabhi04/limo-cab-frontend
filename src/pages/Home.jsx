@@ -50,7 +50,7 @@ export default function Home() {
   return (
     <>
       <section className="relative overflow-hidden bg-hero-pattern bg-cover bg-center">
-        <div className="container-page grid min-h-[680px] items-center gap-12 py-20 lg:grid-cols-[1.05fr_.95fr]">
+        <div className="container-page grid min-h-[700px] items-center gap-10 py-14 sm:py-20 lg:min-h-[680px] lg:grid-cols-[1.05fr_.95fr] lg:gap-12">
           <div className="max-w-2xl text-white">
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-orange-200">
               <span className="h-2 w-2 rounded-full bg-brand-orange" />
@@ -103,12 +103,12 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="container-page relative -mb-20">
+        <div className="container-page relative -mb-32 sm:-mb-24 lg:-mb-20">
           <SearchBox />
         </div>
       </section>
 
-      <section className="section-space pt-36">
+      <section className="section-space pt-48 sm:pt-40 lg:pt-36">
         <div className="container-page">
           <SectionTitle
             eyebrow="Why choose us"
