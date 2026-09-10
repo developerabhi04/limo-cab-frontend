@@ -67,12 +67,12 @@ export default function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <NavLink
+          {/* <NavLink
             to="/login"
             className="text-sm font-bold text-slate-700 hover:text-brand-orange"
           >
             Login
-          </NavLink>
+          </NavLink> */}
 
           <Link to="/booking" className="btn-primary">
             Book a Cab
