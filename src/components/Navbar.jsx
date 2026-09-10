@@ -8,6 +8,7 @@ const links = [
   { label: "Services", to: "/services" },
   { label: "Our Fleet", to: "/fleet" },
   { label: "Track Booking", to: "/track-booking" },
+  { label: "Contact Us", to: "/contact-us" },
 ];
 
 export default function Navbar() {
