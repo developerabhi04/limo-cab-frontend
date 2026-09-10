@@ -8,7 +8,7 @@ const links = [
   { label: "Services", to: "/services" },
   { label: "Our Fleet", to: "/fleet" },
   { label: "Track Booking", to: "/track-booking" },
-  { label: "Contact Us", to: "/contact-us" },
+  { label: "Contact", to: "/contact" },
 ];
 
 export default function Navbar() {
@@ -55,10 +55,9 @@ export default function Navbar() {
               key={link.to}
               to={link.to}
               className={({ isActive }) =>
-                `text-sm font-semibold transition ${
-                  isActive
-                    ? "text-brand-orange"
-                    : "text-slate-600 hover:text-brand-orange"
+                `text-sm font-semibold transition ${isActive
+                  ? "text-brand-orange"
+                  : "text-slate-600 hover:text-brand-orange"
                 }`
               }
             >
@@ -98,10 +97,9 @@ export default function Navbar() {
                 to={link.to}
                 onClick={closeMenu}
                 className={({ isActive }) =>
-                  `rounded-lg px-3 py-2 text-sm font-bold ${
-                    isActive
-                      ? "bg-orange-50 text-brand-orange"
-                      : "text-slate-700"
+                  `rounded-lg px-3 py-2 text-sm font-bold ${isActive
+                    ? "bg-orange-50 text-brand-orange"
+                    : "text-slate-700"
                   }`
                 }
               >

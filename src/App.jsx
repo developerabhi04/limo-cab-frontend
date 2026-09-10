@@ -10,7 +10,7 @@ import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 import Services from "./pages/Services";
 import TrackBooking from "./pages/TrackBooking";
-import ContactUs from "./pages/ContactUs";
+
 
 export default function App() {
   return (
@@ -25,7 +25,6 @@ export default function App() {
         <Route path="/track-booking" element={<TrackBooking />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/contact-us" element={<ContactUs />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
