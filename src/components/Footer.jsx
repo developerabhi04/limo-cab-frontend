@@ -78,7 +78,7 @@ export default function Footer() {
 
       <div className="border-t border-white/10">
         <div className="container-page flex flex-col justify-between gap-3 py-5 text-xs text-slate-500 sm:flex-row">
-          <p>© 2026 Limo Cab Service. All rights reserved.</p>
+          <p>© 2026 Arani Software Solutions. All rights reserved.</p>
           <div className="flex gap-4">
             <Link to="/contact" className="hover:text-white">
               Privacy Policy
