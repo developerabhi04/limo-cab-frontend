@@ -1,0 +1,312 @@
+import { MessageSquareText, Send, Star, UserRound } from "lucide-react";
+import { useEffect, useState } from "react";
+
+const defaultReviews = [
+  {
+    id: 1,
+    name: "Nageshwar Singh",
+    rating: 5,
+    comment:
+      "Amazing experience. The driver was punctual, professional and very polite. I will definitely use Limo Cab again.",
+    date: "Recent customer",
+  },
+  {
+    id: 2,
+    name: "Priya Sharma",
+    rating: 5,
+    comment:
+      "The airport pickup was smooth and comfortable. The car was clean and arrived before time.",
+    date: "Recent customer",
+  },
+  {
+    id: 3,
+    name: "Rahul Mehta",
+    rating: 4,
+    comment:
+      "Good service and transparent pricing. The booking process was simple and convenient.",
+    date: "Recent customer",
+  },
+];
+
+function RatingStars({ rating, interactive = false, value, onChange }) {
+  if (interactive) {
+    return (
+      <fieldset>
+        <legend className="mb-2 text-sm font-bold text-slate-700">
+          Your rating
+        </legend>
+
+        <div
+          role="radiogroup"
+          aria-label="Choose a rating from one to five stars"
+          className="flex gap-1"
+        >
+          {[1, 2, 3, 4, 5].map((star) => (
+            <label key={star} className="cursor-pointer">
+              <input
+                type="radio"
+                name="rating"
+                value={star}
+                checked={Number(value) === star}
+                onChange={() => onChange(star)}
+                className="sr-only"
+              />
+
+              <span
+                className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${
+                  Number(value) === star
+                    ? "bg-orange-100"
+                    : "hover:bg-slate-100"
+                }`}
+                aria-label={`${star} star${star > 1 ? "s" : ""}`}
+              >
+                <Star
+                  size={25}
+                  aria-hidden="true"
+                  className={
+                    Number(value) >= star
+                      ? "fill-yellow-400 text-yellow-500"
+                      : "text-slate-300"
+                  }
+                />
+              </span>
+            </label>
+          ))}
+        </div>
+
+        <p className="mt-2 text-xs text-slate-500">
+          {value ? `${value} out of 5 stars selected` : "Select your rating"}
+        </p>
+      </fieldset>
+    );
+  }
+
+  return (
+    <div
+      className="flex items-center gap-1"
+      role="img"
+      aria-label={`${rating} out of 5 stars`}
+    >
+      {[1, 2, 3, 4, 5].map((star) => (
+        <Star
+          key={star}
+          size={17}
+          aria-hidden="true"
+          className={
+            rating >= star
+              ? "fill-yellow-400 text-yellow-500"
+              : "text-slate-300"
+          }
+        />
+      ))}
+    </div>
+  );
+}
+
+export default function ReviewsSection() {
+  const [reviews, setReviews] = useState(defaultReviews);
+  const [form, setForm] = useState({
+    name: "",
+    rating: 0,
+    comment: "",
+  });
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    const savedReviews = localStorage.getItem("limoCabReviews");
+
+    if (savedReviews) {
+      setReviews(JSON.parse(savedReviews));
+    }
+  }, []);
+
+  const updateField = (event) => {
+    setForm({
+      ...form,
+      [event.target.name]: event.target.value,
+    });
+  };
+
+  const submitReview = (event) => {
+    event.preventDefault();
+
+    if (!form.name.trim() || !form.comment.trim() || !form.rating) {
+      setMessage("Please enter your name, rating and comment.");
+      return;
+    }
+
+    const newReview = {
+      id: Date.now(),
+      name: form.name.trim(),
+      rating: Number(form.rating),
+      comment: form.comment.trim(),
+      date: "Just now",
+    };
+
+    const updatedReviews = [newReview, ...reviews];
+
+    setReviews(updatedReviews);
+    localStorage.setItem("limoCabReviews", JSON.stringify(updatedReviews));
+
+    setForm({
+      name: "",
+      rating: 0,
+      comment: "",
+    });
+
+    setMessage("Thank you! Your review has been added.");
+  };
+
+  const averageRating =
+    reviews.length > 0
+      ? (
+          reviews.reduce((total, review) => total + review.rating, 0) /
+          reviews.length
+        ).toFixed(1)
+      : "0.0";
+
+  return (
+    <section className="section-space bg-slate-50">
+      <div className="container-page">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.2em] text-brand-orange">
+            Customer feedback
+          </p>
+
+          <h2 className="text-3xl font-extrabold tracking-tight text-brand-dark sm:text-4xl">
+            What our customers say
+          </h2>
+
+          <p className="mt-4 leading-7 text-slate-500">
+            Your feedback helps us improve every journey.
+          </p>
+        </div>
+
+        <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_380px]">
+          <div>
+            <div className="mb-6 flex items-center gap-4 rounded-2xl bg-brand-navy p-5 text-white">
+              <div>
+                <p className="text-3xl font-extrabold">{averageRating}</p>
+                <RatingStars rating={Number(averageRating)} />
+              </div>
+
+              <div className="border-l border-white/20 pl-4">
+                <p className="text-sm font-bold">
+                  {reviews.length} customer reviews
+                </p>
+                <p className="mt-1 text-xs text-slate-300">
+                  Based on passenger experiences
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              {reviews.map((review) => (
+                <article key={review.id} className="card p-5 sm:p-6">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-full bg-orange-100 text-brand-orange">
+                        <UserRound size={21} />
+                      </div>
+
+                      <div>
+                        <h3 className="font-extrabold text-brand-dark">
+                          {review.name}
+                        </h3>
+                        <p className="text-xs text-slate-400">{review.date}</p>
+                      </div>
+                    </div>
+
+                    <RatingStars rating={review.rating} />
+                  </div>
+
+                  <p className="mt-5 leading-7 text-slate-600">
+                    “{review.comment}”
+                  </p>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          <div className="h-fit rounded-3xl bg-white p-5 shadow-soft sm:p-7">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-100 text-brand-orange">
+                <MessageSquareText size={22} />
+              </div>
+
+              <div>
+                <h2 className="text-xl font-extrabold">
+                  Share your experience
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Tell other customers about your ride.
+                </p>
+              </div>
+            </div>
+
+            <form onSubmit={submitReview} className="mt-6 space-y-5">
+              <label>
+                <span className="mb-2 block text-sm font-bold text-slate-700">
+                  Your name
+                </span>
+
+                <input
+                  name="name"
+                  value={form.name}
+                  onChange={updateField}
+                  placeholder="Enter your name"
+                  className="input-control"
+                  required
+                />
+              </label>
+
+              <RatingStars
+                interactive
+                value={form.rating}
+                onChange={(rating) =>
+                  setForm({
+                    ...form,
+                    rating,
+                  })
+                }
+              />
+
+              <label>
+                <span className="mb-2 block text-sm font-bold text-slate-700">
+                  Your comment
+                </span>
+
+                <textarea
+                  name="comment"
+                  value={form.comment}
+                  onChange={updateField}
+                  placeholder="How was your experience?"
+                  rows="5"
+                  className="input-control resize-none"
+                  required
+                />
+              </label>
+
+              {message && (
+                <p
+                  className={`rounded-lg px-3 py-2 text-sm ${
+                    message.startsWith("Thank")
+                      ? "bg-green-50 text-green-700"
+                      : "bg-red-50 text-red-600"
+                  }`}
+                >
+                  {message}
+                </p>
+              )}
+
+              <button type="submit" className="btn-primary w-full">
+                <Send size={17} />
+                Submit review
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
