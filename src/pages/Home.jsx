@@ -10,11 +10,15 @@ import {
   Users,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import AnimatedCounter from "../components/AnimatedCounter";
 import Button from "../components/Button";
 import ReviewsSection from "../components/ReviewsSection";
 import SearchBox from "../components/SearchBox";
 import SectionTitle from "../components/SectionTitle";
+import Seo from "../components/Seo";
+import TiltCard from "../components/TiltCard";
 import { cars } from "../data/cars";
+import BlogPreview from "../components/BlogPreview";
 
 const services = [
   {
@@ -46,20 +50,38 @@ const reasons = [
   "24/7 customer support",
 ];
 
+const stats = [
+  { value: 25000, suffix: "+", label: "Rides completed" },
+  { value: 178, suffix: "", label: "Awards received" },
+  { value: 76000, suffix: "+", label: "Social mentions" },
+  { value: 4.9, suffix: "★", label: "Average rating", isDecimal: true },
+];
+
 export default function Home() {
   return (
     <>
+      <Seo
+        title="Premium Cab & Car Rental Service in Delhi NCR"
+        description="Book reliable local rides, airport transfers, corporate travel and outstation cabs in Delhi NCR with Limo Cab Service. Professional drivers, transparent pricing, 24/7 availability."
+        keywords="cab service Delhi NCR, car rental Gurugram, airport taxi, outstation cabs, corporate cab service"
+        path="/"
+      />
+
       <section className="relative overflow-hidden bg-hero-pattern bg-cover bg-center">
-        <div className="container-page grid min-h-[700px] items-center gap-10 py-14 sm:py-20 lg:min-h-[680px] lg:grid-cols-[1.05fr_.95fr] lg:gap-12">
-          <div className="max-w-2xl text-white">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-orange-200">
-              <span className="h-2 w-2 rounded-full bg-brand-orange" />
+        <div className="pointer-events-none absolute -left-20 top-10 h-72 w-72 rounded-full bg-brand-orange/30 blur-3xl animate-blob" />
+        <div className="pointer-events-none absolute right-0 top-1/3 h-96 w-96 rounded-full bg-orange-400/20 blur-3xl animate-blob-slow" />
+        <div className="pointer-events-none absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-white/10 blur-3xl animate-blob" />
+
+        <div className="container-page relative z-10 grid min-h-[700px] items-center gap-10 py-14 sm:py-20 lg:min-h-[680px] lg:grid-cols-[1.05fr_.95fr] lg:gap-12">
+          <div className="max-w-2xl text-white animate-rise">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-orange-200 backdrop-blur-sm">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-brand-orange" />
               Premium cab service in Delhi NCR
             </div>
 
             <h1 className="max-w-2xl text-4xl font-extrabold leading-[1.12] sm:text-5xl md:text-6xl">
               Your journey,
-              <span className="block text-brand-orange">
+              <span className="block bg-gradient-to-r from-brand-orange via-orange-400 to-orange-300 bg-clip-text text-transparent">
                 our responsibility.
               </span>
             </h1>
@@ -70,7 +92,9 @@ export default function Home() {
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button to="/booking">Book a Cab</Button>
+              <Button to="/booking" className="shadow-xl shadow-orange-500/30">
+                Book a Cab
+              </Button>
               <Button to="/fleet" variant="secondary">
                 Explore Fleet
               </Button>
@@ -93,7 +117,7 @@ export default function Home() {
           </div>
 
           <div className="hidden lg:block">
-            <div className="ml-auto max-w-md rounded-[2rem] border border-white/20 bg-white/10 p-3 backdrop-blur">
+            <div className="ml-auto max-w-md rounded-[2rem] border border-white/20 bg-white/10 p-3 backdrop-blur transition-transform duration-500 hover:scale-[1.02] hover:rotate-1">
               <img
                 src={cars[1].image}
                 alt="Premium Toyota Innova"
@@ -103,13 +127,33 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="container-page relative -mb-32 sm:-mb-24 lg:-mb-20">
+        <div className="container-page relative z-20 -mb-32 sm:-mb-24 lg:-mb-20">
           <SearchBox />
         </div>
       </section>
 
       <section className="section-space pt-48 sm:pt-40 lg:pt-36">
         <div className="container-page">
+          <div className="mb-12 grid grid-cols-2 gap-6 rounded-3xl bg-brand-navy p-6 text-white sm:grid-cols-4 sm:p-10">
+            {stats.map((stat) => (
+              <div key={stat.label} className="text-center">
+                <p className="text-3xl font-extrabold text-brand-orange sm:text-4xl">
+                  {stat.isDecimal ? (
+                    <>
+                      {stat.value}
+                      {stat.suffix}
+                    </>
+                  ) : (
+                    <AnimatedCounter target={stat.value} suffix={stat.suffix} />
+                  )}
+                </p>
+                <p className="mt-2 text-xs text-slate-300 sm:text-sm">
+                  {stat.label}
+                </p>
+              </div>
+            ))}
+          </div>
+
           <SectionTitle
             eyebrow="Why choose us"
             title="Travel with comfort and confidence"
@@ -142,8 +186,8 @@ export default function Home() {
               const Icon = item.icon;
 
               return (
-                <div key={item.title} className="card p-6">
-                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-brand-orange">
+                <TiltCard key={item.title} className="p-6">
+                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-brand-orange transition-transform duration-300 group-hover:scale-110">
                     <Icon size={24} />
                   </div>
 
@@ -151,7 +195,7 @@ export default function Home() {
                   <p className="mt-3 text-sm leading-6 text-slate-500">
                     {item.text}
                   </p>
-                </div>
+                </TiltCard>
               );
             })}
           </div>
@@ -171,29 +215,27 @@ export default function Home() {
               const Icon = service.icon;
 
               return (
-                <Link
-                  key={service.title}
-                  to="/services"
-                  className="group rounded-2xl bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-soft"
-                >
-                  <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-orange text-white">
-                    <Icon size={27} />
-                  </div>
+                <TiltCard key={service.title} className="shadow-sm">
+                  <Link to="/services" className="block p-6">
+                    <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-orange to-orange-500 text-white shadow-lg shadow-orange-200 transition-transform duration-300 group-hover:rotate-6">
+                      <Icon size={27} />
+                    </div>
 
-                  <h3 className="text-lg font-extrabold">{service.title}</h3>
+                    <h3 className="text-lg font-extrabold">{service.title}</h3>
 
-                  <p className="mt-3 text-sm leading-6 text-slate-500">
-                    {service.text}
-                  </p>
+                    <p className="mt-3 text-sm leading-6 text-slate-500">
+                      {service.text}
+                    </p>
 
-                  <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-brand-orange">
-                    Learn more
-                    <ArrowRight
-                      size={17}
-                      className="transition group-hover:translate-x-1"
-                    />
-                  </span>
-                </Link>
+                    <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-brand-orange">
+                      Learn more
+                      <ArrowRight
+                        size={17}
+                        className="transition group-hover:translate-x-1"
+                      />
+                    </span>
+                  </Link>
+                </TiltCard>
               );
             })}
           </div>
@@ -237,12 +279,16 @@ export default function Home() {
 
           <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2">
             {cars.slice(0, 4).map((car) => (
-              <img
+              <div
                 key={car.id}
-                src={car.image}
-                alt={car.name}
-                className="h-52 w-full rounded-2xl object-cover shadow-sm min-[420px]:h-44 sm:h-56"
-              />
+                className="group overflow-hidden rounded-2xl shadow-sm transition-transform duration-300 hover:-translate-y-2 hover:shadow-xl"
+              >
+                <img
+                  src={car.image}
+                  alt={car.name}
+                  className="h-52 w-full object-cover transition-transform duration-500 group-hover:scale-110 min-[420px]:h-44 sm:h-56"
+                />
+              </div>
             ))}
           </div>
         </div>
@@ -250,8 +296,12 @@ export default function Home() {
 
       <ReviewsSection />
 
-      <section className="bg-brand-navy section-space text-white">
-        <div className="container-page grid items-center gap-8 lg:grid-cols-[1fr_auto]">
+      <BlogPreview />
+
+      <section className="relative overflow-hidden bg-brand-navy section-space text-white">
+        <div className="pointer-events-none absolute -right-10 top-0 h-64 w-64 rounded-full bg-brand-orange/20 blur-3xl animate-blob" />
+
+        <div className="container-page relative z-10 grid items-center gap-8 lg:grid-cols-[1fr_auto]">
           <div>
             <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.2em] text-orange-300">
               Ready when you are
@@ -267,7 +317,7 @@ export default function Home() {
             </p>
           </div>
 
-          <Button to="/booking">
+          <Button to="/booking" className="shadow-xl shadow-orange-500/30">
             Start booking
             <ArrowRight size={18} />
           </Button>

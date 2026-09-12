@@ -40,6 +40,7 @@ h4,
 h5,
 h6 {
   font-family: "Plus Jakarta Sans", sans-serif;
+  letter-spacing: -0.01em;
 }
 
 img {
@@ -68,18 +69,123 @@ img {
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-orange px-5 py-3 font-bold text-white transition hover:bg-orange-600 active:scale-95;
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl bg-gold-gradient px-5 py-3 font-extrabold text-brand-navy shadow-gold transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0 active:scale-95;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold text-slate-900 transition hover:border-brand-orange hover:text-brand-orange active:scale-95;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold text-brand-navy transition-all duration-300 hover:border-brand-gold hover:text-brand-gold hover:-translate-y-0.5 active:scale-95 active:translate-y-0;
+  }
+
+  .btn-outline-light {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/5 px-5 py-3 font-bold text-white backdrop-blur-sm transition-all duration-300 hover:border-brand-gold hover:bg-white/10 hover:text-brand-gold active:scale-95;
   }
 
   .input-control {
-    @apply w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-brand-orange focus:ring-4 focus:ring-orange-100;
+    @apply w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-brand-navy outline-none transition-all duration-200 placeholder:text-slate-400 focus:border-brand-gold focus:bg-white focus:ring-2 focus:ring-brand-gold/20;
   }
 
   .card {
-    @apply rounded-2xl border border-slate-100 bg-white shadow-soft;
+    @apply rounded-2xl border border-slate-100 bg-white shadow-soft transition-all duration-300;
   }
+
+  .card-elevated {
+    @apply rounded-2xl border border-brand-gold/15 bg-white shadow-elevated transition-all duration-300;
+  }
+
+  .badge-gold {
+    @apply inline-flex items-center gap-1.5 rounded-full bg-brand-gold/10 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-brand-gold;
+  }
+
+  .stat-tile {
+    @apply rounded-2xl bg-brand-navy/[0.03] p-4 transition-all duration-300 hover:bg-brand-navy/[0.06];
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.6s ease forwards;
+}
+
+@keyframes blob-float {
+
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  33% {
+    transform: translate(30px, -40px) scale(1.1);
+  }
+
+  66% {
+    transform: translate(-25px, 25px) scale(0.95);
+  }
+}
+
+.animate-blob {
+  animation: blob-float 12s ease-in-out infinite;
+}
+
+.animate-blob-slow {
+  animation: blob-float 18s ease-in-out infinite;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: rise-in 0.7s ease forwards;
+}
+
+@keyframes shimmer-sweep {
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-shimmer {
+  background-size: 200% 100%;
+  animation: shimmer-sweep 2.5s linear infinite;
+}
+
+::selection {
+  background: #c9a24b;
+  color: #ffffff;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f6f3ec;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c9a24b;
+  border-radius: 999px;
 }

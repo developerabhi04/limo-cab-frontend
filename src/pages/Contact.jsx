@@ -57,7 +57,7 @@ export default function Contact() {
     }
 
     if (!form.subject.trim()) {
-      nextErrors.subject = "Please enter a subject.";
+      nextErrors.subject = "Please select a subject.";
     }
 
     if (!form.message.trim()) {
@@ -82,7 +82,7 @@ export default function Contact() {
     setIsSubmitting(true);
 
     // Temporary frontend-only submission.
-    // Later, replace this with a POST request to Django.
+    // Replace this later with a Django API POST request.
     await new Promise((resolve) => setTimeout(resolve, 800));
 
     setIsSubmitting(false);
@@ -103,8 +103,8 @@ export default function Contact() {
         <div className="container-page">
           <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
             <div className="space-y-6">
-              <div className="rounded-3xl bg-brand-navy p-7 text-white sm:p-9">
-                <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-orange-300">
+              <div className="rounded-3xl border border-brand-gold/15 bg-brand-navy p-7 text-white sm:p-9">
+                <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-brand-gold">
                   Get in touch
                 </p>
 
@@ -120,12 +120,11 @@ export default function Contact() {
                 <div className="mt-8 space-y-5">
                   <a
                     href="tel:+918383898994"
-                    className="flex gap-4 transition hover:text-orange-300"
+                    className="flex gap-4 transition hover:text-brand-gold"
                   >
-                    <Phone
-                      size={21}
-                      className="mt-1 shrink-0 text-orange-300"
-                    />
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/5 text-brand-gold">
+                      <Phone size={19} />
+                    </span>
 
                     <span>
                       <span className="block text-xs text-slate-400">
@@ -139,12 +138,11 @@ export default function Contact() {
 
                   <a
                     href="mailto:info@limocabservices.com"
-                    className="flex gap-4 transition hover:text-orange-300"
+                    className="flex gap-4 transition hover:text-brand-gold"
                   >
-                    <Mail
-                      size={21}
-                      className="mt-1 shrink-0 text-orange-300"
-                    />
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/5 text-brand-gold">
+                      <Mail size={19} />
+                    </span>
 
                     <span>
                       <span className="block text-xs text-slate-400">
@@ -157,10 +155,9 @@ export default function Contact() {
                   </a>
 
                   <div className="flex gap-4">
-                    <MapPin
-                      size={21}
-                      className="mt-1 shrink-0 text-orange-300"
-                    />
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/5 text-brand-gold">
+                      <MapPin size={19} />
+                    </span>
 
                     <span>
                       <span className="block text-xs text-slate-400">
@@ -177,10 +174,9 @@ export default function Contact() {
                   </div>
 
                   <div className="flex gap-4">
-                    <Clock3
-                      size={21}
-                      className="mt-1 shrink-0 text-orange-300"
-                    />
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/5 text-brand-gold">
+                      <Clock3 size={19} />
+                    </span>
 
                     <span>
                       <span className="block text-xs text-slate-400">
@@ -206,18 +202,18 @@ export default function Contact() {
               </div>
             </div>
 
-            <div className="rounded-3xl border border-slate-100 bg-white p-5 shadow-soft sm:p-9">
+            <div className="card-elevated p-5 sm:p-9">
               {submitted ? (
                 <div
                   className="flex min-h-[520px] flex-col items-center justify-center text-center"
                   role="status"
                   aria-live="polite"
                 >
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-green-600">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gold-gradient text-brand-navy">
                     <CheckCircle2 size={34} />
                   </div>
 
-                  <h2 className="mt-6 text-2xl font-extrabold text-brand-dark">
+                  <h2 className="mt-6 text-2xl font-extrabold text-brand-navy">
                     Message received
                   </h2>
 
@@ -237,11 +233,11 @@ export default function Contact() {
               ) : (
                 <>
                   <div>
-                    <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-brand-orange">
+                    <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-brand-gold">
                       Send an enquiry
                     </p>
 
-                    <h2 className="mt-3 text-3xl font-extrabold text-brand-dark">
+                    <h2 className="mt-3 text-3xl font-extrabold text-brand-navy">
                       How can we help?
                     </h2>
 
@@ -256,7 +252,7 @@ export default function Contact() {
                       <div>
                         <label
                           htmlFor="name"
-                          className="mb-2 block text-sm font-bold text-slate-700"
+                          className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-600"
                         >
                           Full name
                         </label>
@@ -268,7 +264,7 @@ export default function Contact() {
                           value={form.name}
                           onChange={updateField}
                           placeholder="Enter your name"
-                          className={`input-control ${errors.name ? "border-red-500" : ""
+                          className={`input-control ${errors.name ? "border-red-400" : ""
                             }`}
                           aria-invalid={Boolean(errors.name)}
                           aria-describedby={
@@ -279,7 +275,7 @@ export default function Contact() {
                         {errors.name && (
                           <p
                             id="name-error"
-                            className="mt-1 text-xs text-red-600"
+                            className="mt-1 text-xs text-red-500"
                           >
                             {errors.name}
                           </p>
@@ -289,7 +285,7 @@ export default function Contact() {
                       <div>
                         <label
                           htmlFor="phone"
-                          className="mb-2 block text-sm font-bold text-slate-700"
+                          className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-600"
                         >
                           Phone number
                         </label>
@@ -301,7 +297,7 @@ export default function Contact() {
                           value={form.phone}
                           onChange={updateField}
                           placeholder="+91 98765 43210"
-                          className={`input-control ${errors.phone ? "border-red-500" : ""
+                          className={`input-control ${errors.phone ? "border-red-400" : ""
                             }`}
                           aria-invalid={Boolean(errors.phone)}
                           aria-describedby={
@@ -312,7 +308,7 @@ export default function Contact() {
                         {errors.phone && (
                           <p
                             id="phone-error"
-                            className="mt-1 text-xs text-red-600"
+                            className="mt-1 text-xs text-red-500"
                           >
                             {errors.phone}
                           </p>
@@ -324,7 +320,7 @@ export default function Contact() {
                       <div>
                         <label
                           htmlFor="email"
-                          className="mb-2 block text-sm font-bold text-slate-700"
+                          className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-600"
                         >
                           Email address
                         </label>
@@ -336,7 +332,7 @@ export default function Contact() {
                           value={form.email}
                           onChange={updateField}
                           placeholder="you@example.com"
-                          className={`input-control ${errors.email ? "border-red-500" : ""
+                          className={`input-control ${errors.email ? "border-red-400" : ""
                             }`}
                           aria-invalid={Boolean(errors.email)}
                           aria-describedby={
@@ -347,7 +343,7 @@ export default function Contact() {
                         {errors.email && (
                           <p
                             id="email-error"
-                            className="mt-1 text-xs text-red-600"
+                            className="mt-1 text-xs text-red-500"
                           >
                             {errors.email}
                           </p>
@@ -357,7 +353,7 @@ export default function Contact() {
                       <div>
                         <label
                           htmlFor="subject"
-                          className="mb-2 block text-sm font-bold text-slate-700"
+                          className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-600"
                         >
                           Subject
                         </label>
@@ -367,7 +363,7 @@ export default function Contact() {
                           name="subject"
                           value={form.subject}
                           onChange={updateField}
-                          className={`input-control ${errors.subject ? "border-red-500" : ""
+                          className={`input-control appearance-none ${errors.subject ? "border-red-400" : ""
                             }`}
                           aria-invalid={Boolean(errors.subject)}
                           aria-describedby={
@@ -382,9 +378,7 @@ export default function Contact() {
                           <option value="outstation">
                             Outstation journey
                           </option>
-                          <option value="corporate">
-                            Corporate travel
-                          </option>
+                          <option value="corporate">Corporate travel</option>
                           <option value="monthly-rental">
                             Monthly car rental
                           </option>
@@ -394,7 +388,7 @@ export default function Contact() {
                         {errors.subject && (
                           <p
                             id="subject-error"
-                            className="mt-1 text-xs text-red-600"
+                            className="mt-1 text-xs text-red-500"
                           >
                             {errors.subject}
                           </p>
@@ -405,7 +399,7 @@ export default function Contact() {
                     <div>
                       <label
                         htmlFor="message"
-                        className="mb-2 block text-sm font-bold text-slate-700"
+                        className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-600"
                       >
                         Your message
                       </label>
@@ -417,7 +411,7 @@ export default function Contact() {
                         value={form.message}
                         onChange={updateField}
                         placeholder="Tell us about your journey or requirement..."
-                        className={`input-control resize-none ${errors.message ? "border-red-500" : ""
+                        className={`input-control resize-none ${errors.message ? "border-red-400" : ""
                           }`}
                         aria-invalid={Boolean(errors.message)}
                         aria-describedby={
@@ -428,7 +422,7 @@ export default function Contact() {
                       {errors.message && (
                         <p
                           id="message-error"
-                          className="mt-1 text-xs text-red-600"
+                          className="mt-1 text-xs text-red-500"
                         >
                           {errors.message}
                         </p>

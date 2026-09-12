@@ -28,28 +28,16 @@ const initialForm = {
 };
 
 const tabs = [
-  {
-    id: "local",
-    label: "Local ride",
-    icon: CarFront,
-  },
-  {
-    id: "airport",
-    label: "Airport transfer",
-    icon: Plane,
-  },
-  {
-    id: "outstation",
-    label: "Outstation",
-    icon: Navigation,
-  },
+  { id: "local", label: "Local ride", icon: CarFront },
+  { id: "airport", label: "Airport transfer", icon: Plane },
+  { id: "outstation", label: "Outstation", icon: Navigation },
 ];
 
 function FieldError({ message }) {
   if (!message) return null;
 
   return (
-    <p className="mt-1 text-xs font-medium text-red-600" role="alert">
+    <p className="mt-1 text-xs font-medium text-red-500" role="alert">
       {message}
     </p>
   );
@@ -59,10 +47,10 @@ function FieldLabel({ children, htmlFor, required = false }) {
   return (
     <label
       htmlFor={htmlFor}
-      className="mb-2 block text-xs font-extrabold uppercase tracking-wide text-slate-600"
+      className="mb-2 block text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500"
     >
       {children}
-      {required && <span className="ml-1 text-red-500">*</span>}
+      {required && <span className="ml-1 text-brand-gold">*</span>}
     </label>
   );
 }
@@ -165,9 +153,11 @@ export default function SearchBox() {
 
   return (
     <div className="relative z-20">
-      <div className="overflow-hidden rounded-3xl border border-white/30 bg-white shadow-2xl">
-        <div className="border-b border-slate-100 bg-slate-50 px-4 pt-4 sm:px-6 sm:pt-6">
-          <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="overflow-hidden rounded-[1.75rem] border border-brand-gold/20 bg-white/95 shadow-[0_25px_60px_-15px_rgba(11,18,32,0.35)] backdrop-blur-xl">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gold-gradient" />
+
+        <div className="border-b border-slate-100 bg-brand-navy px-4 pt-4 sm:px-6 sm:pt-6">
+          <div className="flex gap-1 overflow-x-auto pb-0">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const active = form.tripType === tab.id;
@@ -177,23 +167,26 @@ export default function SearchBox() {
                   key={tab.id}
                   type="button"
                   onClick={() => updateTab(tab.id)}
-                  className={`flex min-w-max items-center gap-2 rounded-t-xl px-4 py-3 text-sm font-extrabold transition sm:px-5 ${active
-                    ? "bg-white text-brand-orange shadow-sm"
-                    : "text-slate-500 hover:text-brand-orange"
+                  className={`relative flex min-w-max items-center gap-2 rounded-t-xl px-4 py-3.5 text-sm font-bold transition-all duration-300 sm:px-6 ${active
+                    ? "bg-white text-brand-navy"
+                    : "text-slate-300 hover:text-brand-gold"
                     }`}
                 >
-                  <Icon size={17} />
+                  <Icon size={17} className={active ? "text-brand-gold" : ""} />
                   {tab.label}
+                  {active && (
+                    <span className="absolute inset-x-3 -bottom-px h-[2px] bg-gold-gradient" />
+                  )}
                 </button>
               );
             })}
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-4 sm:p-6">
-          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <form onSubmit={handleSubmit} className="p-5 sm:p-7">
+          <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-xl font-extrabold text-brand-dark sm:text-2xl">
+              <h2 className="text-xl font-extrabold tracking-tight text-brand-navy sm:text-2xl">
                 Find your perfect ride
               </h2>
 
@@ -202,7 +195,7 @@ export default function SearchBox() {
               </p>
             </div>
 
-            <div className="flex rounded-xl bg-slate-100 p-1">
+            <div className="flex rounded-full border border-slate-200 bg-slate-50 p-1">
               <button
                 type="button"
                 onClick={() =>
@@ -213,9 +206,9 @@ export default function SearchBox() {
                     returnTime: "",
                   }))
                 }
-                className={`rounded-lg px-3 py-2 text-xs font-bold transition sm:px-4 ${form.journeyType === "one-way"
-                  ? "bg-white text-brand-orange shadow-sm"
-                  : "text-slate-500"
+                className={`rounded-full px-4 py-2 text-xs font-bold transition-all duration-300 sm:px-5 ${form.journeyType === "one-way"
+                  ? "bg-brand-navy text-white shadow-md"
+                  : "text-slate-500 hover:text-brand-navy"
                   }`}
               >
                 One way
@@ -229,9 +222,9 @@ export default function SearchBox() {
                     journeyType: "round-trip",
                   }))
                 }
-                className={`rounded-lg px-3 py-2 text-xs font-bold transition sm:px-4 ${form.journeyType === "round-trip"
-                  ? "bg-white text-brand-orange shadow-sm"
-                  : "text-slate-500"
+                className={`rounded-full px-4 py-2 text-xs font-bold transition-all duration-300 sm:px-5 ${form.journeyType === "round-trip"
+                  ? "bg-brand-navy text-white shadow-md"
+                  : "text-slate-500 hover:text-brand-navy"
                   }`}
               >
                 Round trip
@@ -248,7 +241,7 @@ export default function SearchBox() {
               <div className="relative">
                 <MapPin
                   size={18}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-orange"
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-gold"
                 />
 
                 <input
@@ -261,7 +254,7 @@ export default function SearchBox() {
                       ? "Airport or hotel"
                       : "Pickup location"
                   }
-                  className={`input-control pl-10 ${errors.pickup ? "border-red-500" : ""
+                  className={`w-full rounded-xl border bg-slate-50 py-3 pl-11 pr-3 text-sm font-medium text-brand-navy outline-none transition-all duration-200 placeholder:text-slate-400 focus:border-brand-gold focus:bg-white focus:ring-2 focus:ring-brand-gold/20 ${errors.pickup ? "border-red-400" : "border-slate-200"
                     }`}
                   aria-invalid={Boolean(errors.pickup)}
                   aria-describedby={errors.pickup ? "pickup-error" : undefined}
@@ -279,7 +272,7 @@ export default function SearchBox() {
               <div className="relative">
                 <Navigation
                   size={18}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-orange"
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-gold"
                 />
 
                 <input
@@ -292,7 +285,7 @@ export default function SearchBox() {
                       ? "Airport terminal or destination"
                       : "Drop location"
                   }
-                  className={`input-control pl-10 ${errors.drop ? "border-red-500" : ""
+                  className={`w-full rounded-xl border bg-slate-50 py-3 pl-11 pr-3 text-sm font-medium text-brand-navy outline-none transition-all duration-200 placeholder:text-slate-400 focus:border-brand-gold focus:bg-white focus:ring-2 focus:ring-brand-gold/20 ${errors.drop ? "border-red-400" : "border-slate-200"
                     }`}
                   aria-invalid={Boolean(errors.drop)}
                   aria-describedby={errors.drop ? "drop-error" : undefined}
@@ -310,7 +303,7 @@ export default function SearchBox() {
               <div className="relative">
                 <CalendarDays
                   size={18}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-orange"
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-gold"
                 />
 
                 <input
@@ -320,7 +313,7 @@ export default function SearchBox() {
                   value={form.date}
                   onChange={updateField}
                   min={new Date().toISOString().split("T")[0]}
-                  className={`input-control pl-10 ${errors.date ? "border-red-500" : ""
+                  className={`w-full rounded-xl border bg-slate-50 py-3 pl-11 pr-3 text-sm font-medium text-brand-navy outline-none transition-all duration-200 focus:border-brand-gold focus:bg-white focus:ring-2 focus:ring-brand-gold/20 ${errors.date ? "border-red-400" : "border-slate-200"
                     }`}
                   aria-invalid={Boolean(errors.date)}
                   aria-describedby={errors.date ? "date-error" : undefined}
@@ -338,7 +331,7 @@ export default function SearchBox() {
               <div className="relative">
                 <Clock3
                   size={18}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-orange"
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-gold"
                 />
 
                 <input
@@ -347,7 +340,7 @@ export default function SearchBox() {
                   type="time"
                   value={form.time}
                   onChange={updateField}
-                  className={`input-control pl-10 ${errors.time ? "border-red-500" : ""
+                  className={`w-full rounded-xl border bg-slate-50 py-3 pl-11 pr-3 text-sm font-medium text-brand-navy outline-none transition-all duration-200 focus:border-brand-gold focus:bg-white focus:ring-2 focus:ring-brand-gold/20 ${errors.time ? "border-red-400" : "border-slate-200"
                     }`}
                   aria-invalid={Boolean(errors.time)}
                   aria-describedby={errors.time ? "time-error" : undefined}
@@ -358,14 +351,12 @@ export default function SearchBox() {
             </div>
 
             <div className="lg:col-span-2">
-              <FieldLabel htmlFor="passengers">
-                Passengers
-              </FieldLabel>
+              <FieldLabel htmlFor="passengers">Passengers</FieldLabel>
 
               <div className="relative">
                 <Users
                   size={18}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-orange"
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-gold"
                 />
 
                 <select
@@ -373,7 +364,7 @@ export default function SearchBox() {
                   name="passengers"
                   value={form.passengers}
                   onChange={updateField}
-                  className="input-control appearance-none pl-10"
+                  className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-3 text-sm font-medium text-brand-navy outline-none transition-all duration-200 focus:border-brand-gold focus:bg-white focus:ring-2 focus:ring-brand-gold/20"
                 >
                   <option value="1">1 passenger</option>
                   <option value="2">2 passengers</option>
@@ -392,13 +383,13 @@ export default function SearchBox() {
               <button
                 type="button"
                 onClick={() => setShowAdvanced(!showAdvanced)}
-                className="inline-flex items-center gap-2 text-sm font-extrabold text-brand-orange"
+                className="group inline-flex items-center gap-2 text-sm font-bold text-brand-navy transition hover:text-brand-gold"
                 aria-expanded={showAdvanced}
               >
                 {showAdvanced ? "Hide" : "Show"} advanced options
                 <ArrowRight
                   size={17}
-                  className={`transition ${showAdvanced ? "rotate-90" : ""
+                  className={`transition-transform duration-300 ${showAdvanced ? "rotate-90" : "group-hover:translate-x-1"
                     }`}
                 />
               </button>
@@ -416,7 +407,7 @@ export default function SearchBox() {
                       <div className="relative">
                         <CalendarDays
                           size={18}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-orange"
+                          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-gold"
                         />
 
                         <input
@@ -426,7 +417,7 @@ export default function SearchBox() {
                           value={form.returnDate}
                           onChange={updateField}
                           min={form.date || new Date().toISOString().split("T")[0]}
-                          className={`input-control pl-10 ${errors.returnDate ? "border-red-500" : ""
+                          className={`w-full rounded-xl border bg-slate-50 py-3 pl-11 pr-3 text-sm font-medium text-brand-navy outline-none transition-all duration-200 focus:border-brand-gold focus:bg-white focus:ring-2 focus:ring-brand-gold/20 ${errors.returnDate ? "border-red-400" : "border-slate-200"
                             }`}
                           aria-invalid={Boolean(errors.returnDate)}
                         />
@@ -443,7 +434,7 @@ export default function SearchBox() {
                       <div className="relative">
                         <Clock3
                           size={18}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-orange"
+                          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-gold"
                         />
 
                         <input
@@ -452,7 +443,7 @@ export default function SearchBox() {
                           type="time"
                           value={form.returnTime}
                           onChange={updateField}
-                          className={`input-control pl-10 ${errors.returnTime ? "border-red-500" : ""
+                          className={`w-full rounded-xl border bg-slate-50 py-3 pl-11 pr-3 text-sm font-medium text-brand-navy outline-none transition-all duration-200 focus:border-brand-gold focus:bg-white focus:ring-2 focus:ring-brand-gold/20 ${errors.returnTime ? "border-red-400" : "border-slate-200"
                             }`}
                           aria-invalid={Boolean(errors.returnTime)}
                         />
@@ -469,7 +460,7 @@ export default function SearchBox() {
                   <div className="relative">
                     <Luggage
                       size={18}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-orange"
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-gold"
                     />
 
                     <select
@@ -477,7 +468,7 @@ export default function SearchBox() {
                       name="luggage"
                       value={form.luggage}
                       onChange={updateField}
-                      className="input-control appearance-none pl-10"
+                      className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-3 text-sm font-medium text-brand-navy outline-none transition-all duration-200 focus:border-brand-gold focus:bg-white focus:ring-2 focus:ring-brand-gold/20"
                     >
                       <option value="0">No luggage</option>
                       <option value="1">1 bag</option>
@@ -494,7 +485,7 @@ export default function SearchBox() {
                   <div className="relative">
                     <CarFront
                       size={18}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-orange"
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-gold"
                     />
 
                     <select
@@ -502,7 +493,7 @@ export default function SearchBox() {
                       name="vehicle"
                       value={form.vehicle}
                       onChange={updateField}
-                      className="input-control appearance-none pl-10"
+                      className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-3 text-sm font-medium text-brand-navy outline-none transition-all duration-200 focus:border-brand-gold focus:bg-white focus:ring-2 focus:ring-brand-gold/20"
                     >
                       <option value="any">Any vehicle</option>
                       <option value="sedan">Sedan</option>
@@ -518,7 +509,7 @@ export default function SearchBox() {
             <div className="md:col-span-2 lg:col-span-12">
               <button
                 type="submit"
-                className="btn-primary w-full py-4 text-base sm:w-auto sm:min-w-[190px]"
+                className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gold-gradient py-4 text-base font-extrabold text-brand-navy shadow-gold transition-transform duration-300 hover:-translate-y-0.5 hover:shadow-xl sm:w-auto sm:min-w-[220px]"
               >
                 <Search size={19} />
                 Find available cabs

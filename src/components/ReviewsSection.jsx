@@ -32,7 +32,7 @@ function RatingStars({ rating, interactive = false, value, onChange }) {
   if (interactive) {
     return (
       <fieldset>
-        <legend className="mb-2 text-sm font-bold text-slate-700">
+        <legend className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-600">
           Your rating
         </legend>
 
@@ -41,37 +41,41 @@ function RatingStars({ rating, interactive = false, value, onChange }) {
           aria-label="Choose a rating from one to five stars"
           className="flex gap-1"
         >
-          {[1, 2, 3, 4, 5].map((star) => (
-            <label key={star} className="cursor-pointer">
-              <input
-                type="radio"
-                name="rating"
-                value={star}
-                checked={Number(value) === star}
-                onChange={() => onChange(star)}
-                className="sr-only"
-              />
+          {[1, 2, 3, 4, 5].map((star) => {
+            const isSelected = Number(value) === star;
+            const isFilled = Number(value) >= star;
 
-              <span
-                className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${
-                  Number(value) === star
-                    ? "bg-orange-100"
-                    : "hover:bg-slate-100"
-                }`}
-                aria-label={`${star} star${star > 1 ? "s" : ""}`}
-              >
-                <Star
-                  size={25}
-                  aria-hidden="true"
-                  className={
-                    Number(value) >= star
-                      ? "fill-yellow-400 text-yellow-500"
-                      : "text-slate-300"
-                  }
+            return (
+              <label key={star} className="cursor-pointer">
+                <input
+                  type="radio"
+                  name="rating"
+                  value={star}
+                  checked={isSelected}
+                  onChange={() => onChange(star)}
+                  className="sr-only"
                 />
-              </span>
-            </label>
-          ))}
+
+                <span
+                  className={`flex h-10 w-10 items-center justify-center rounded-lg border transition-all duration-200 ${isSelected
+                    ? "border-brand-gold bg-brand-gold/10"
+                    : "border-transparent hover:bg-brand-gold/5"
+                    }`}
+                  aria-label={`${star} star${star > 1 ? "s" : ""}`}
+                >
+                  <Star
+                    size={24}
+                    aria-hidden="true"
+                    className={
+                      isFilled
+                        ? "fill-brand-gold text-brand-gold"
+                        : "text-slate-300"
+                    }
+                  />
+                </span>
+              </label>
+            );
+          })}
         </div>
 
         <p className="mt-2 text-xs text-slate-500">
@@ -94,7 +98,7 @@ function RatingStars({ rating, interactive = false, value, onChange }) {
           aria-hidden="true"
           className={
             rating >= star
-              ? "fill-yellow-400 text-yellow-500"
+              ? "fill-brand-gold text-brand-gold"
               : "text-slate-300"
           }
         />
@@ -116,15 +120,19 @@ export default function ReviewsSection() {
     const savedReviews = localStorage.getItem("limoCabReviews");
 
     if (savedReviews) {
-      setReviews(JSON.parse(savedReviews));
+      try {
+        setReviews(JSON.parse(savedReviews));
+      } catch {
+        localStorage.removeItem("limoCabReviews");
+      }
     }
   }, []);
 
   const updateField = (event) => {
-    setForm({
-      ...form,
+    setForm((currentForm) => ({
+      ...currentForm,
       [event.target.name]: event.target.value,
-    });
+    }));
   };
 
   const submitReview = (event) => {
@@ -160,20 +168,23 @@ export default function ReviewsSection() {
   const averageRating =
     reviews.length > 0
       ? (
-          reviews.reduce((total, review) => total + review.rating, 0) /
-          reviews.length
-        ).toFixed(1)
+        reviews.reduce((total, review) => total + review.rating, 0) /
+        reviews.length
+      ).toFixed(1)
       : "0.0";
 
   return (
-    <section className="section-space bg-slate-50">
-      <div className="container-page">
+    <section className="section-space relative overflow-hidden bg-slate-50">
+      <div className="pointer-events-none absolute -left-20 top-20 h-72 w-72 rounded-full bg-brand-gold/10 blur-3xl animate-blob-slow" />
+      <div className="pointer-events-none absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-brand-navy/5 blur-3xl animate-blob" />
+
+      <div className="container-page relative z-10">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.2em] text-brand-orange">
+          <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.2em] text-brand-gold">
             Customer feedback
           </p>
 
-          <h2 className="text-3xl font-extrabold tracking-tight text-brand-dark sm:text-4xl">
+          <h2 className="text-3xl font-extrabold tracking-tight text-brand-navy sm:text-4xl">
             What our customers say
           </h2>
 
@@ -184,15 +195,18 @@ export default function ReviewsSection() {
 
         <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_380px]">
           <div>
-            <div className="mb-6 flex items-center gap-4 rounded-2xl bg-brand-navy p-5 text-white">
-              <div>
-                <p className="text-3xl font-extrabold">{averageRating}</p>
+            <div className="mb-6 flex items-center gap-4 rounded-2xl border border-brand-gold/15 bg-brand-navy p-5 text-white">
+              <div className="min-w-[76px]">
+                <p className="text-3xl font-extrabold text-brand-gold">
+                  {averageRating}
+                </p>
                 <RatingStars rating={Number(averageRating)} />
               </div>
 
-              <div className="border-l border-white/20 pl-4">
+              <div className="border-l border-white/15 pl-4">
                 <p className="text-sm font-bold">
-                  {reviews.length} customer reviews
+                  {reviews.length} customer{" "}
+                  {reviews.length === 1 ? "review" : "reviews"}
                 </p>
                 <p className="mt-1 text-xs text-slate-300">
                   Based on passenger experiences
@@ -201,19 +215,25 @@ export default function ReviewsSection() {
             </div>
 
             <div className="space-y-4">
-              {reviews.map((review) => (
-                <article key={review.id} className="card p-5 sm:p-6">
+              {reviews.map((review, index) => (
+                <article
+                  key={review.id}
+                  className="card-elevated animate-rise p-5 sm:p-6"
+                  style={{ animationDelay: `${index * 60}ms` }}
+                >
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-full bg-orange-100 text-brand-orange">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-gold/10 text-brand-gold">
                         <UserRound size={21} />
                       </div>
 
                       <div>
-                        <h3 className="font-extrabold text-brand-dark">
+                        <h3 className="font-extrabold text-brand-navy">
                           {review.name}
                         </h3>
-                        <p className="text-xs text-slate-400">{review.date}</p>
+                        <p className="text-xs text-slate-400">
+                          {review.date}
+                        </p>
                       </div>
                     </div>
 
@@ -228,14 +248,14 @@ export default function ReviewsSection() {
             </div>
           </div>
 
-          <div className="h-fit rounded-3xl bg-white p-5 shadow-soft sm:p-7">
+          <div className="h-fit card-elevated p-5 sm:p-7">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-100 text-brand-orange">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-navy text-brand-gold">
                 <MessageSquareText size={22} />
               </div>
 
               <div>
-                <h2 className="text-xl font-extrabold">
+                <h2 className="text-xl font-extrabold text-brand-navy">
                   Share your experience
                 </h2>
                 <p className="mt-1 text-sm text-slate-500">
@@ -246,7 +266,7 @@ export default function ReviewsSection() {
 
             <form onSubmit={submitReview} className="mt-6 space-y-5">
               <label>
-                <span className="mb-2 block text-sm font-bold text-slate-700">
+                <span className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-600">
                   Your name
                 </span>
 
@@ -264,15 +284,15 @@ export default function ReviewsSection() {
                 interactive
                 value={form.rating}
                 onChange={(rating) =>
-                  setForm({
-                    ...form,
+                  setForm((currentForm) => ({
+                    ...currentForm,
                     rating,
-                  })
+                  }))
                 }
               />
 
               <label>
-                <span className="mb-2 block text-sm font-bold text-slate-700">
+                <span className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-600">
                   Your comment
                 </span>
 
@@ -289,11 +309,10 @@ export default function ReviewsSection() {
 
               {message && (
                 <p
-                  className={`rounded-lg px-3 py-2 text-sm ${
-                    message.startsWith("Thank")
-                      ? "bg-green-50 text-green-700"
-                      : "bg-red-50 text-red-600"
-                  }`}
+                  className={`rounded-xl border px-3 py-2 text-sm font-medium ${message.startsWith("Thank")
+                    ? "border-brand-gold/20 bg-brand-gold/10 text-brand-navy"
+                    : "border-red-100 bg-red-50 text-red-600"
+                    }`}
                 >
                   {message}
                 </p>

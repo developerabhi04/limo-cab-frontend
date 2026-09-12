@@ -1,4 +1,4 @@
-import { Award, CheckCircle2, HeartHandshake, Target } from "lucide-react";
+import { Award, CheckCircle2, HeartHandshake, ShieldCheck, Target } from "lucide-react";
 import Button from "../components/Button";
 import PageHeader from "../components/PageHeader";
 import SectionTitle from "../components/SectionTitle";
@@ -21,6 +21,12 @@ const values = [
   },
 ];
 
+const highlights = [
+  { value: "20+", label: "Years of service" },
+  { value: "25K+", label: "Rides completed" },
+  { value: "4.9★", label: "Average rating" },
+];
+
 export default function About() {
   return (
     <>
@@ -32,20 +38,39 @@ export default function About() {
 
       <section className="section-space">
         <div className="container-page grid items-center gap-12 lg:grid-cols-2">
-          <div className="overflow-hidden rounded-3xl">
-            <img
-              src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1200&q=85"
-              alt="Limo Cab vehicle"
-              className="h-[460px] w-full object-cover"
-            />
+          <div className="relative">
+            <div className="overflow-hidden rounded-3xl border border-brand-gold/15 shadow-elevated">
+              <img
+                src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1200&q=85"
+                alt="Limo Cab vehicle"
+                className="h-[460px] w-full object-cover"
+              />
+            </div>
+
+            <div className="absolute -bottom-6 left-6 right-6 flex items-center justify-between rounded-2xl border border-brand-gold/15 bg-white p-4 shadow-elevated sm:left-10 sm:right-10">
+              {highlights.map((item, index) => (
+                <div
+                  key={item.label}
+                  className={`flex-1 text-center ${index !== 0 ? "border-l border-slate-100" : ""
+                    }`}
+                >
+                  <p className="text-lg font-extrabold text-brand-navy sm:text-xl">
+                    {item.value}
+                  </p>
+                  <p className="mt-0.5 text-[11px] font-semibold text-slate-500">
+                    {item.label}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <div>
-            <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.2em] text-brand-orange">
+          <div className="lg:pt-6">
+            <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.2em] text-brand-gold">
               About our company
             </p>
 
-            <h2 className="text-3xl font-extrabold sm:text-4xl">
+            <h2 className="text-3xl font-extrabold tracking-tight text-brand-navy sm:text-4xl">
               Reliable rides since 2005
             </h2>
 
@@ -70,7 +95,7 @@ export default function About() {
                   key={item}
                   className="flex items-center gap-3 text-sm font-semibold text-slate-700"
                 >
-                  <CheckCircle2 size={18} className="text-brand-orange" />
+                  <CheckCircle2 size={18} className="shrink-0 text-brand-gold" />
                   {item}
                 </p>
               ))}
@@ -96,15 +121,30 @@ export default function About() {
               const Icon = item.icon;
 
               return (
-                <div key={item.title} className="card p-7">
-                  <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-orange text-white">
+                <div
+                  key={item.title}
+                  className="card-elevated group p-7 hover:-translate-y-1"
+                >
+                  <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-navy text-brand-gold transition-transform duration-300 group-hover:rotate-6">
                     <Icon size={26} />
                   </div>
-                  <h3 className="text-xl font-extrabold">{item.title}</h3>
+                  <h3 className="text-xl font-extrabold text-brand-navy">
+                    {item.title}
+                  </h3>
                   <p className="mt-3 leading-7 text-slate-500">{item.text}</p>
                 </div>
               );
             })}
+          </div>
+
+          <div className="mt-10 flex items-center gap-4 rounded-2xl border border-brand-gold/15 bg-white p-5 sm:p-6">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-gold/10 text-brand-gold">
+              <ShieldCheck size={24} />
+            </div>
+            <p className="text-sm leading-6 text-slate-600">
+              Every Limo Cab driver is background-verified and trained, so
+              every ride comes with the same standard of safety and comfort.
+            </p>
           </div>
         </div>
       </section>

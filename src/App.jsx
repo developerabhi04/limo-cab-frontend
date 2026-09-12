@@ -6,27 +6,36 @@ import CarDetails from "./pages/CarDetails";
 import Contact from "./pages/Contact";
 import Fleet from "./pages/Fleet";
 import Home from "./pages/Home";
-import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 import Services from "./pages/Services";
-import TrackBooking from "./pages/TrackBooking";
+import MetaPixel from "./components/MetaPixel";
+import ServiceDetails from "./pages/ServiceDetails";
+import Blogs from "./pages/Blogs";
+import BlogDetails from "./pages/BlogDetails";
+
 
 
 export default function App() {
   return (
-    <Routes>
-      <Route element={<MainLayout />}>
-        <Route path="/" element={<Home />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/services" element={<Services />} />
-        <Route path="/fleet" element={<Fleet />} />
-        <Route path="/fleet/:id" element={<CarDetails />} />
-        <Route path="/booking" element={<Booking />} />
-        <Route path="/track-booking" element={<TrackBooking />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="*" element={<NotFound />} />
-      </Route>
-    </Routes>
+    <>
+      <MetaPixel />
+      <Routes>
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/services" element={<Services />} />
+          <Route path="/fleet" element={<Fleet />} />
+          <Route path="/fleet/:id" element={<CarDetails />} />
+          <Route path="/booking" element={<Booking />} />
+          <Route path="/blogs" element={<Blogs />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/services" element={<Services />} />
+          <Route path="/services/:serviceId" element={<ServiceDetails />} />
+          <Route path="/blogs/:blogId" element={<BlogDetails />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </>
+
   );
 }

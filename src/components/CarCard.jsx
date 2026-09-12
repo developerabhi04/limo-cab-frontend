@@ -1,14 +1,15 @@
-import { ArrowRight, BriefcaseBusiness, Star, Users } from "lucide-react";
 import { Link } from "react-router-dom";
+import { ArrowRight, BriefcaseBusiness, Star, Users } from "lucide-react";
+import TiltCard from "./TiltCard";
 
 export default function CarCard({ car }) {
   return (
-    <article className="card group overflow-hidden">
+    <TiltCard className="overflow-hidden">
       <div className="relative overflow-hidden">
         <img
           src={car.image}
           alt={car.name}
-          className="h-56 w-full object-cover transition duration-500 group-hover:scale-105"
+          className="h-56 w-full object-cover transition duration-500 group-hover:scale-110"
         />
 
         <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-xs font-bold capitalize text-brand-dark shadow">
@@ -61,6 +62,6 @@ export default function CarCard({ car }) {
           />
         </Link>
       </div>
-    </article>
+    </TiltCard>
   );
 }

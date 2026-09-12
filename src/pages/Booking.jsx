@@ -45,7 +45,7 @@ function FieldError({ message }) {
   if (!message) return null;
 
   return (
-    <p className="mt-1 text-xs font-semibold text-red-600" role="alert">
+    <p className="mt-1 text-xs font-semibold text-red-500" role="alert">
       {message}
     </p>
   );
@@ -55,10 +55,10 @@ function FormLabel({ children, htmlFor, required = false }) {
   return (
     <label
       htmlFor={htmlFor}
-      className="mb-2 block text-sm font-bold text-slate-700"
+      className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-600"
     >
       {children}
-      {required && <span className="ml-1 text-red-500">*</span>}
+      {required && <span className="ml-1 text-brand-gold">*</span>}
     </label>
   );
 }
@@ -76,16 +76,14 @@ export default function Booking() {
   const dropFromSearch = searchParams.get("drop") || "";
   const dateFromSearch = searchParams.get("date") || "";
   const timeFromSearch = searchParams.get("time") || "";
-  const journeyTypeFromSearch =
-    searchParams.get("journeyType") || "one-way";
+  const journeyTypeFromSearch = searchParams.get("journeyType") || "one-way";
   const tripTypeFromSearch = searchParams.get("tripType") || "local";
 
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
-
-  const [form, setForm] = useState(() => ({
+  const [form, setForm] = useState({
     ...initialForm,
     car: initialCar,
     pickup: pickupFromSearch,
@@ -94,7 +92,7 @@ export default function Booking() {
     time: timeFromSearch,
     journeyType: journeyTypeFromSearch,
     tripType: tripTypeFromSearch,
-  }));
+  });
 
   const selectedCar = useMemo(
     () => cars.find((car) => car.id === form.car),
@@ -118,7 +116,6 @@ export default function Booking() {
     setErrors((currentErrors) => ({
       ...currentErrors,
       [name]: "",
-      form: "",
     }));
   };
 
@@ -133,12 +130,7 @@ export default function Booking() {
     setForm((currentForm) => ({
       ...currentForm,
       journeyType,
-      ...(journeyType === "one-way"
-        ? {
-          returnDate: "",
-          returnTime: "",
-        }
-        : {}),
+      ...(journeyType === "one-way" ? { returnDate: "", returnTime: "" } : {}),
     }));
 
     setErrors((currentErrors) => ({
@@ -212,7 +204,7 @@ export default function Booking() {
 
       if (!form.phone.trim()) {
         nextErrors.phone = "Please enter your phone number.";
-      } else if (!/^[0-9+\-\s()]{8,}$/.test(form.phone.trim())) {
+      } else if (!/^[0-9+\-\s]{8,15}$/.test(form.phone.trim())) {
         nextErrors.phone = "Please enter a valid phone number.";
       }
 
@@ -229,7 +221,6 @@ export default function Booking() {
 
   const nextStep = () => {
     const isValid = validateStep(step);
-
     if (!isValid) return;
 
     if (step < 3) {
@@ -248,21 +239,19 @@ export default function Booking() {
     event.preventDefault();
 
     const isValid = validateStep(3);
-
     if (!isValid) return;
 
     setIsSubmitting(true);
 
     const bookingData = {
       ...form,
-      vehicleName: selectedCar?.name || "",
-      vehiclePrice: selectedCar?.price || "",
+      vehicleName: selectedCar?.name,
+      vehiclePrice: selectedCar?.price,
       createdAt: new Date().toISOString(),
       status: "pending",
     };
 
-    // Temporary frontend-only storage.
-    // Later, replace this with a Django API request.
+    // Temporary frontend-only storage. Later, replace this with a Django API request.
     localStorage.setItem("limoCabLatestBooking", JSON.stringify(bookingData));
 
     await new Promise((resolve) => setTimeout(resolve, 800));
@@ -272,10 +261,7 @@ export default function Booking() {
   };
 
   const resetBooking = () => {
-    setForm({
-      ...initialForm,
-      car: "",
-    });
+    setForm({ ...initialForm, car: "" });
     setErrors({});
     setStep(1);
     setSubmitted(false);
@@ -285,12 +271,12 @@ export default function Booking() {
     return (
       <section className="section-space bg-slate-50">
         <div className="container-page max-w-2xl">
-          <div className="rounded-3xl bg-brand-navy px-5 py-12 text-center text-white shadow-soft sm:px-12 sm:py-16">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-500">
+          <div className="rounded-3xl border border-brand-gold/15 bg-brand-navy px-5 py-12 text-center text-white shadow-elevated sm:px-12 sm:py-16">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gold-gradient text-brand-navy">
               <Check size={32} />
             </div>
 
-            <p className="mt-6 text-xs font-extrabold uppercase tracking-[0.2em] text-orange-300">
+            <p className="mt-6 text-xs font-extrabold uppercase tracking-[0.2em] text-brand-gold">
               Request received
             </p>
 
@@ -303,31 +289,27 @@ export default function Booking() {
               vehicle, fare and driver details.
             </p>
 
-            <div className="mx-auto mt-8 max-w-md rounded-2xl bg-white/10 p-5 text-left text-sm">
+            <div className="mx-auto mt-8 max-w-md rounded-2xl border border-white/10 bg-white/5 p-5 text-left text-sm">
               <p className="break-words">
-                <span className="text-slate-400">Passenger:</span>{" "}
+                <span className="text-slate-400">Passenger: </span>
                 {form.name}
               </p>
-
               <p className="mt-3 break-words">
-                <span className="text-slate-400">Journey:</span>{" "}
+                <span className="text-slate-400">Journey: </span>
                 {form.pickup} → {form.drop}
               </p>
-
               <p className="mt-3">
-                <span className="text-slate-400">Pickup:</span> {form.date} at{" "}
-                {form.time}
+                <span className="text-slate-400">Pickup: </span>
+                {form.date} at {form.time}
               </p>
-
               {isRoundTrip && (
                 <p className="mt-3">
-                  <span className="text-slate-400">Return:</span>{" "}
+                  <span className="text-slate-400">Return: </span>
                   {form.returnDate} at {form.returnTime}
                 </p>
               )}
-
               <p className="mt-3">
-                <span className="text-slate-400">Vehicle:</span>{" "}
+                <span className="text-slate-400">Vehicle: </span>
                 {selectedCar?.name || "Vehicle not selected"}
               </p>
             </div>
@@ -335,7 +317,7 @@ export default function Booking() {
             <button
               type="button"
               onClick={resetBooking}
-              className="mt-8 inline-flex items-center justify-center rounded-xl border border-white/20 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10"
+              className="mt-8 inline-flex items-center justify-center rounded-xl border border-brand-gold/40 px-5 py-3 text-sm font-bold text-brand-gold transition hover:bg-white/10"
             >
               Create another booking
             </button>
@@ -350,23 +332,19 @@ export default function Booking() {
       <div className="container-page">
         <div className="mx-auto max-w-5xl">
           <div className="mb-8 text-center sm:mb-10">
-            <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.2em] text-brand-orange">
+            <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.2em] text-brand-gold">
               Reserve your ride
             </p>
-
-            <h1 className="text-3xl font-extrabold sm:text-4xl">
+            <h1 className="text-3xl font-extrabold tracking-tight text-brand-navy sm:text-4xl">
               Book a cab
             </h1>
-
             <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-500 sm:text-base">
-              Complete the details below and our team will confirm your journey.
+              Complete the details below and our team will confirm your
+              journey.
             </p>
           </div>
 
-          <nav
-            aria-label="Booking progress"
-            className="mb-8 overflow-x-auto pb-1"
-          >
+          <nav aria-label="Booking progress" className="mb-8 overflow-x-auto pb-1">
             <ol className="mx-auto flex min-w-[340px] items-center justify-center gap-2 sm:gap-8">
               {steps.map((item, index) => {
                 const isActive = step === item.number;
@@ -386,33 +364,33 @@ export default function Booking() {
                         }
                       }}
                       disabled={item.number >= step}
-                      className={`flex min-w-max items-center gap-2 ${item.number < step
-                          ? "cursor-pointer"
-                          : "cursor-default"
+                      className={`flex min-w-max items-center gap-2 ${item.number < step ? "cursor-pointer" : "cursor-default"
                         }`}
                       aria-current={isActive ? "step" : undefined}
                     >
                       <span
-                        className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold ${isActive || isComplete
-                            ? "bg-brand-orange text-white"
-                            : "bg-white text-slate-400"
+                        className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold transition-colors duration-300 ${isActive || isComplete
+                          ? "bg-brand-navy text-brand-gold"
+                          : "bg-white text-slate-400"
                           }`}
                       >
                         {isComplete ? <Check size={17} /> : item.number}
                       </span>
-
                       <span
                         className={`hidden text-sm font-bold sm:block ${isActive || isComplete
-                            ? "text-brand-dark"
-                            : "text-slate-400"
+                          ? "text-brand-navy"
+                          : "text-slate-400"
                           }`}
                       >
                         {item.label}
                       </span>
                     </button>
 
-                    {index < steps.length - 1 && (
-                      <span className="h-px min-w-5 flex-1 bg-slate-200 sm:min-w-8" />
+                    {index !== steps.length - 1 && (
+                      <span
+                        className={`h-px min-w-[20px] flex-1 sm:min-w-[32px] ${step > item.number ? "bg-brand-gold" : "bg-slate-200"
+                          }`}
+                      />
                     )}
                   </li>
                 );
@@ -432,23 +410,22 @@ export default function Booking() {
 
           <form
             onSubmit={handleSubmit}
-            className="rounded-3xl bg-white p-4 shadow-soft sm:p-8"
+            className="rounded-3xl border border-slate-100 bg-white p-4 shadow-soft sm:p-8"
           >
             <div
               ref={formHeadingRef}
-              tabIndex="-1"
+              tabIndex={-1}
               className="outline-none"
               aria-live="polite"
             >
               {step === 1 && (
                 <div>
                   <div className="mb-7 flex items-start gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-brand-orange">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-gold/10 text-brand-gold">
                       <MapPin size={22} />
                     </div>
-
                     <div>
-                      <h2 className="text-xl font-extrabold">
+                      <h2 className="text-xl font-extrabold text-brand-navy">
                         Plan your journey
                       </h2>
                       <p className="mt-1 text-sm leading-6 text-slate-500">
@@ -489,9 +466,9 @@ export default function Booking() {
                         return (
                           <label
                             key={type.value}
-                            className={`cursor-pointer rounded-2xl border-2 p-4 transition ${selected
-                                ? "border-brand-orange bg-orange-50"
-                                : "border-slate-100 hover:border-orange-200"
+                            className={`cursor-pointer rounded-2xl border-2 p-4 transition-all duration-200 ${selected
+                              ? "border-brand-gold bg-brand-gold/5"
+                              : "border-slate-100 hover:border-brand-gold/40"
                               }`}
                           >
                             <input
@@ -502,19 +479,15 @@ export default function Booking() {
                               onChange={() => selectTripType(type.value)}
                               className="sr-only"
                             />
-
                             <span className="flex items-start gap-3">
                               <Icon
                                 size={22}
                                 className={
-                                  selected
-                                    ? "text-brand-orange"
-                                    : "text-slate-400"
+                                  selected ? "text-brand-gold" : "text-slate-400"
                                 }
                               />
-
                               <span>
-                                <span className="block text-sm font-extrabold">
+                                <span className="block text-sm font-extrabold text-brand-navy">
                                   {type.label}
                                 </span>
                                 <span className="mt-1 block text-xs text-slate-500">
@@ -535,9 +508,9 @@ export default function Booking() {
 
                     <div className="flex flex-wrap gap-3">
                       <label
-                        className={`cursor-pointer rounded-xl border-2 px-4 py-3 text-sm font-bold transition ${form.journeyType === "one-way"
-                            ? "border-brand-orange bg-orange-50 text-brand-orange"
-                            : "border-slate-100 text-slate-600"
+                        className={`cursor-pointer rounded-xl border-2 px-4 py-3 text-sm font-bold transition-all duration-200 ${form.journeyType === "one-way"
+                          ? "border-brand-gold bg-brand-gold/5 text-brand-navy"
+                          : "border-slate-100 text-slate-600"
                           }`}
                       >
                         <input
@@ -552,9 +525,9 @@ export default function Booking() {
                       </label>
 
                       <label
-                        className={`cursor-pointer rounded-xl border-2 px-4 py-3 text-sm font-bold transition ${form.journeyType === "round-trip"
-                            ? "border-brand-orange bg-orange-50 text-brand-orange"
-                            : "border-slate-100 text-slate-600"
+                        className={`cursor-pointer rounded-xl border-2 px-4 py-3 text-sm font-bold transition-all duration-200 ${form.journeyType === "round-trip"
+                          ? "border-brand-gold bg-brand-gold/5 text-brand-navy"
+                          : "border-slate-100 text-slate-600"
                           }`}
                       >
                         <input
@@ -575,28 +548,22 @@ export default function Booking() {
                       <FormLabel htmlFor="pickup" required>
                         Pickup location
                       </FormLabel>
-
                       <div className="relative">
                         <MapPin
                           size={18}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-orange"
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gold"
                         />
-
                         <input
                           id="pickup"
                           name="pickup"
                           value={form.pickup}
                           onChange={updateField}
                           placeholder="e.g. Gurgaon, Sector 17"
-                          className={`input-control pl-10 ${errors.pickup ? "border-red-500" : ""
+                          className={`input-control pl-10 ${errors.pickup ? "border-red-400" : ""
                             }`}
                           aria-invalid={Boolean(errors.pickup)}
-                          aria-describedby={
-                            errors.pickup ? "pickup-error" : undefined
-                          }
                         />
                       </div>
-
                       <FieldError message={errors.pickup} />
                     </div>
 
@@ -604,28 +571,22 @@ export default function Booking() {
                       <FormLabel htmlFor="drop" required>
                         Drop location
                       </FormLabel>
-
                       <div className="relative">
                         <Navigation
                           size={18}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-orange"
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gold"
                         />
-
                         <input
                           id="drop"
                           name="drop"
                           value={form.drop}
                           onChange={updateField}
                           placeholder="e.g. Delhi Airport"
-                          className={`input-control pl-10 ${errors.drop ? "border-red-500" : ""
+                          className={`input-control pl-10 ${errors.drop ? "border-red-400" : ""
                             }`}
                           aria-invalid={Boolean(errors.drop)}
-                          aria-describedby={
-                            errors.drop ? "drop-error" : undefined
-                          }
                         />
                       </div>
-
                       <FieldError message={errors.drop} />
                     </div>
 
@@ -633,13 +594,11 @@ export default function Booking() {
                       <FormLabel htmlFor="date" required>
                         Pickup date
                       </FormLabel>
-
                       <div className="relative">
                         <CalendarDays
                           size={18}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-orange"
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gold"
                         />
-
                         <input
                           id="date"
                           name="date"
@@ -647,15 +606,11 @@ export default function Booking() {
                           min={getToday()}
                           value={form.date}
                           onChange={updateField}
-                          className={`input-control pl-10 ${errors.date ? "border-red-500" : ""
+                          className={`input-control pl-10 ${errors.date ? "border-red-400" : ""
                             }`}
                           aria-invalid={Boolean(errors.date)}
-                          aria-describedby={
-                            errors.date ? "date-error" : undefined
-                          }
                         />
                       </div>
-
                       <FieldError message={errors.date} />
                     </div>
 
@@ -663,28 +618,22 @@ export default function Booking() {
                       <FormLabel htmlFor="time" required>
                         Pickup time
                       </FormLabel>
-
                       <div className="relative">
                         <Clock3
                           size={18}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-orange"
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gold"
                         />
-
                         <input
                           id="time"
                           name="time"
                           type="time"
                           value={form.time}
                           onChange={updateField}
-                          className={`input-control pl-10 ${errors.time ? "border-red-500" : ""
+                          className={`input-control pl-10 ${errors.time ? "border-red-400" : ""
                             }`}
                           aria-invalid={Boolean(errors.time)}
-                          aria-describedby={
-                            errors.time ? "time-error" : undefined
-                          }
                         />
                       </div>
-
                       <FieldError message={errors.time} />
                     </div>
 
@@ -694,13 +643,11 @@ export default function Booking() {
                           <FormLabel htmlFor="returnDate" required>
                             Return date
                           </FormLabel>
-
                           <div className="relative">
                             <CalendarDays
                               size={18}
-                              className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-orange"
+                              className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gold"
                             />
-
                             <input
                               id="returnDate"
                               name="returnDate"
@@ -708,17 +655,11 @@ export default function Booking() {
                               min={form.date || getToday()}
                               value={form.returnDate}
                               onChange={updateField}
-                              className={`input-control pl-10 ${errors.returnDate ? "border-red-500" : ""
+                              className={`input-control pl-10 ${errors.returnDate ? "border-red-400" : ""
                                 }`}
                               aria-invalid={Boolean(errors.returnDate)}
-                              aria-describedby={
-                                errors.returnDate
-                                  ? "return-date-error"
-                                  : undefined
-                              }
                             />
                           </div>
-
                           <FieldError message={errors.returnDate} />
                         </div>
 
@@ -726,30 +667,22 @@ export default function Booking() {
                           <FormLabel htmlFor="returnTime" required>
                             Return time
                           </FormLabel>
-
                           <div className="relative">
                             <Clock3
                               size={18}
-                              className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-orange"
+                              className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gold"
                             />
-
                             <input
                               id="returnTime"
                               name="returnTime"
                               type="time"
                               value={form.returnTime}
                               onChange={updateField}
-                              className={`input-control pl-10 ${errors.returnTime ? "border-red-500" : ""
+                              className={`input-control pl-10 ${errors.returnTime ? "border-red-400" : ""
                                 }`}
                               aria-invalid={Boolean(errors.returnTime)}
-                              aria-describedby={
-                                errors.returnTime
-                                  ? "return-time-error"
-                                  : undefined
-                              }
                             />
                           </div>
-
                           <FieldError message={errors.returnTime} />
                         </div>
                       </>
@@ -757,13 +690,11 @@ export default function Booking() {
 
                     <div>
                       <FormLabel htmlFor="passengers">Passengers</FormLabel>
-
                       <div className="relative">
                         <Users
                           size={18}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-orange"
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gold"
                         />
-
                         <select
                           id="passengers"
                           name="passengers"
@@ -771,28 +702,23 @@ export default function Booking() {
                           onChange={updateField}
                           className="input-control appearance-none pl-10"
                         >
-                          <option value="1">1 passenger</option>
-                          <option value="2">2 passengers</option>
-                          <option value="3">3 passengers</option>
-                          <option value="4">4 passengers</option>
-                          <option value="5">5 passengers</option>
-                          <option value="6">6 passengers</option>
-                          <option value="7">7 passengers</option>
-                          <option value="8">8 passengers</option>
-                          <option value="9">9+ passengers</option>
+                          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+                            <option key={n} value={n}>
+                              {n}
+                              {n === 9 ? "+" : ""} passenger{n > 1 ? "s" : ""}
+                            </option>
+                          ))}
                         </select>
                       </div>
                     </div>
 
                     <div>
                       <FormLabel htmlFor="luggage">Luggage</FormLabel>
-
                       <div className="relative">
                         <Luggage
                           size={18}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-orange"
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gold"
                         />
-
                         <select
                           id="luggage"
                           name="luggage"
@@ -815,12 +741,11 @@ export default function Booking() {
               {step === 2 && (
                 <div>
                   <div className="mb-7 flex items-start gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-brand-orange">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-gold/10 text-brand-gold">
                       <CarFront size={22} />
                     </div>
-
                     <div>
-                      <h2 className="text-xl font-extrabold">
+                      <h2 className="text-xl font-extrabold text-brand-navy">
                         Choose your vehicle
                       </h2>
                       <p className="mt-1 text-sm leading-6 text-slate-500">
@@ -840,7 +765,6 @@ export default function Booking() {
 
                   <fieldset>
                     <legend className="sr-only">Available vehicles</legend>
-
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                       {cars.map((car) => {
                         const selected = form.car === car.id;
@@ -848,9 +772,9 @@ export default function Booking() {
                         return (
                           <label
                             key={car.id}
-                            className={`group cursor-pointer overflow-hidden rounded-2xl border-2 transition ${selected
-                                ? "border-brand-orange bg-orange-50 shadow-md"
-                                : "border-slate-100 hover:-translate-y-1 hover:border-orange-200 hover:shadow-md"
+                            className={`group cursor-pointer overflow-hidden rounded-2xl border-2 transition-all duration-300 ${selected
+                              ? "border-brand-gold shadow-elevated"
+                              : "border-slate-100 hover:-translate-y-1 hover:border-brand-gold/40 hover:shadow-md"
                               }`}
                           >
                             <input
@@ -866,11 +790,10 @@ export default function Booking() {
                               <img
                                 src={car.image}
                                 alt={car.name}
-                                className="h-40 w-full object-cover transition duration-300 group-hover:scale-105 sm:h-36"
+                                className="h-40 w-full object-cover transition-transform duration-300 group-hover:scale-105 sm:h-36"
                               />
-
                               {selected && (
-                                <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-brand-orange text-white shadow">
+                                <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-brand-navy text-brand-gold shadow">
                                   <Check size={17} />
                                 </span>
                               )}
@@ -879,16 +802,14 @@ export default function Booking() {
                             <div className="p-4">
                               <div className="flex items-start justify-between gap-3">
                                 <div>
-                                  <h3 className="font-extrabold text-brand-dark">
+                                  <h3 className="font-extrabold text-brand-navy">
                                     {car.name}
                                   </h3>
-
                                   <p className="mt-1 text-xs text-slate-500">
                                     {car.category}
                                   </p>
                                 </div>
-
-                                <p className="whitespace-nowrap font-extrabold text-brand-orange">
+                                <p className="whitespace-nowrap font-extrabold text-brand-gold">
                                   ₹{car.price}/km
                                 </p>
                               </div>
@@ -910,12 +831,11 @@ export default function Booking() {
               {step === 3 && (
                 <div>
                   <div className="mb-7 flex items-start gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-brand-orange">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-gold/10 text-brand-gold">
                       <UserRound size={22} />
                     </div>
-
                     <div>
-                      <h2 className="text-xl font-extrabold">
+                      <h2 className="text-xl font-extrabold text-brand-navy">
                         Passenger details
                       </h2>
                       <p className="mt-1 text-sm leading-6 text-slate-500">
@@ -929,7 +849,6 @@ export default function Booking() {
                       <FormLabel htmlFor="name" required>
                         Full name
                       </FormLabel>
-
                       <input
                         id="name"
                         name="name"
@@ -937,14 +856,10 @@ export default function Booking() {
                         onChange={updateField}
                         placeholder="Your full name"
                         autoComplete="name"
-                        className={`input-control ${errors.name ? "border-red-500" : ""
+                        className={`input-control ${errors.name ? "border-red-400" : ""
                           }`}
                         aria-invalid={Boolean(errors.name)}
-                        aria-describedby={
-                          errors.name ? "name-error" : undefined
-                        }
                       />
-
                       <FieldError message={errors.name} />
                     </div>
 
@@ -952,7 +867,6 @@ export default function Booking() {
                       <FormLabel htmlFor="phone" required>
                         Phone number
                       </FormLabel>
-
                       <input
                         id="phone"
                         name="phone"
@@ -961,14 +875,10 @@ export default function Booking() {
                         onChange={updateField}
                         placeholder="+91 98765 43210"
                         autoComplete="tel"
-                        className={`input-control ${errors.phone ? "border-red-500" : ""
+                        className={`input-control ${errors.phone ? "border-red-400" : ""
                           }`}
                         aria-invalid={Boolean(errors.phone)}
-                        aria-describedby={
-                          errors.phone ? "phone-error" : undefined
-                        }
                       />
-
                       <FieldError message={errors.phone} />
                     </div>
 
@@ -976,7 +886,6 @@ export default function Booking() {
                       <FormLabel htmlFor="email" required>
                         Email address
                       </FormLabel>
-
                       <input
                         id="email"
                         name="email"
@@ -985,22 +894,15 @@ export default function Booking() {
                         onChange={updateField}
                         placeholder="you@example.com"
                         autoComplete="email"
-                        className={`input-control ${errors.email ? "border-red-500" : ""
+                        className={`input-control ${errors.email ? "border-red-400" : ""
                           }`}
                         aria-invalid={Boolean(errors.email)}
-                        aria-describedby={
-                          errors.email ? "email-error" : undefined
-                        }
                       />
-
                       <FieldError message={errors.email} />
                     </div>
 
                     <div>
-                      <FormLabel htmlFor="notes">
-                        Special request
-                      </FormLabel>
-
+                      <FormLabel htmlFor="notes">Special request</FormLabel>
                       <input
                         id="notes"
                         name="notes"
@@ -1014,62 +916,54 @@ export default function Booking() {
 
                   <div className="mt-7 rounded-2xl bg-slate-50 p-4 sm:p-5">
                     <div className="flex items-center justify-between gap-3">
-                      <h3 className="font-extrabold">Booking summary</h3>
-                      <ShieldCheck
-                        size={20}
-                        className="text-brand-orange"
-                      />
+                      <h3 className="font-extrabold text-brand-navy">
+                        Booking summary
+                      </h3>
+                      <ShieldCheck size={20} className="text-brand-gold" />
                     </div>
 
                     <div className="mt-4 grid gap-3 text-sm text-slate-600 sm:grid-cols-2">
                       <p className="break-words">
-                        <span className="font-bold text-slate-800">From:</span>{" "}
+                        <span className="font-bold text-slate-800">From: </span>
                         {form.pickup || "Not selected"}
                       </p>
-
                       <p className="break-words">
-                        <span className="font-bold text-slate-800">To:</span>{" "}
+                        <span className="font-bold text-slate-800">To: </span>
                         {form.drop || "Not selected"}
                       </p>
-
                       <p>
-                        <span className="font-bold text-slate-800">Date:</span>{" "}
+                        <span className="font-bold text-slate-800">Date: </span>
                         {form.date || "Not selected"}
                       </p>
-
                       <p>
-                        <span className="font-bold text-slate-800">Time:</span>{" "}
+                        <span className="font-bold text-slate-800">Time: </span>
                         {form.time || "Not selected"}
                       </p>
-
                       {isRoundTrip && (
                         <p>
                           <span className="font-bold text-slate-800">
-                            Return:
-                          </span>{" "}
+                            Return:{" "}
+                          </span>
                           {form.returnDate || "Not selected"} at{" "}
                           {form.returnTime || "Not selected"}
                         </p>
                       )}
-
                       <p>
                         <span className="font-bold text-slate-800">
-                          Passengers:
-                        </span>{" "}
+                          Passengers:{" "}
+                        </span>
                         {form.passengers}
                       </p>
-
                       <p>
                         <span className="font-bold text-slate-800">
-                          Luggage:
-                        </span>{" "}
+                          Luggage:{" "}
+                        </span>
                         {form.luggage}
                       </p>
-
                       <p className="break-words sm:col-span-2">
                         <span className="font-bold text-slate-800">
-                          Vehicle:
-                        </span>{" "}
+                          Vehicle:{" "}
+                        </span>
                         {selectedCar?.name || "Not selected"}
                       </p>
                     </div>
@@ -1104,14 +998,8 @@ export default function Booking() {
                   disabled={isSubmitting}
                   className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                 >
-                  {isSubmitting ? (
-                    "Submitting..."
-                  ) : (
-                    <>
-                      Submit booking
-                      <Check size={17} />
-                    </>
-                  )}
+                  {isSubmitting ? "Submitting..." : "Submit booking"}
+                  <Check size={17} />
                 </button>
               )}
             </div>
