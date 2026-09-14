@@ -1,6 +1,8 @@
 import { Menu, Phone, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
+import Button from "./Button";
 
 const links = [
   { label: "Home", to: "/" },
@@ -35,13 +37,14 @@ export default function Navbar() {
             Premium rides. Professional drivers. Reliable journeys.
           </p>
 
-          <a
+          <motion.a
+            whileHover={{ scale: 1.05 }}
             href="tel:+918383898994"
             className="ml-auto flex items-center gap-2 font-semibold text-brand-gold transition hover:text-brand-gold-light"
           >
             <Phone size={14} />
             +91 8383 8989 94
-          </a>
+          </motion.a>
         </div>
       </div>
 
@@ -51,11 +54,15 @@ export default function Navbar() {
           className="group flex items-center gap-3"
           onClick={closeMenu}
         >
-          <span className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-brand-navy text-lg font-extrabold text-brand-gold shadow-md transition-transform duration-300 group-hover:scale-105">
+          <motion.span
+            whileHover={{ scale: 1.08, rotate: -4 }}
+            transition={{ type: "spring", stiffness: 300, damping: 14 }}
+            className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-brand-navy text-lg font-extrabold text-brand-gold shadow-md"
+          >
             <span className="relative z-10">LC</span>
             <span className="absolute inset-0 rounded-xl bg-gold-gradient opacity-0 transition-opacity duration-300 group-hover:opacity-15" />
             <span className="absolute inset-0 rounded-xl border border-brand-gold/40" />
-          </span>
+          </motion.span>
 
           <span className="leading-none">
             <span className="block text-xl font-extrabold tracking-tight text-brand-navy">
@@ -93,9 +100,7 @@ export default function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <Link to="/booking" className="btn-primary">
-            <span className="relative z-10">Book a Cab</span>
-          </Link>
+          <Button to="/booking">Book a Cab</Button>
         </div>
 
         <button
@@ -103,46 +108,55 @@ export default function Navbar() {
           className="rounded-lg p-2 text-brand-navy transition hover:bg-brand-gold/10 lg:hidden"
           aria-label="Toggle menu"
         >
-          <span
-            className={`inline-block transition-transform duration-300 ${open ? "rotate-90" : ""
-              }`}
+          <motion.span
+            animate={{ rotate: open ? 90 : 0 }}
+            transition={{ duration: 0.3 }}
+            className="inline-block"
           >
             {open ? <X /> : <Menu />}
-          </span>
+          </motion.span>
         </button>
       </div>
 
-      <div
-        className={`overflow-hidden border-t border-slate-100 bg-white transition-all duration-300 lg:hidden ${open ? "max-h-[420px] opacity-100" : "max-h-0 opacity-0"
-          }`}
-      >
-        <div className="container-page flex flex-col gap-2 py-4">
-          {links.map((link, index) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              onClick={closeMenu}
-              style={{ transitionDelay: `${index * 40}ms` }}
-              className={({ isActive }) =>
-                `rounded-lg px-3 py-3 text-sm font-bold transition-all duration-300 ${isActive
-                  ? "bg-brand-gold/10 text-brand-navy"
-                  : "text-slate-700 hover:bg-slate-50 hover:pl-5"
-                }`
-              }
-            >
-              {link.label}
-            </NavLink>
-          ))}
-
-          <Link
-            to="/booking"
-            onClick={closeMenu}
-            className="btn-primary mt-2 justify-center"
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.35, ease: "easeInOut" }}
+            className="overflow-hidden border-t border-slate-100 bg-white lg:hidden"
           >
-            Book a Cab
-          </Link>
-        </div>
-      </div>
+            <div className="container-page flex flex-col gap-2 py-4">
+              {links.map((link, index) => (
+                <motion.div
+                  key={link.to}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: index * 0.05, duration: 0.3 }}
+                >
+                  <NavLink
+                    to={link.to}
+                    onClick={closeMenu}
+                    className={({ isActive }) =>
+                      `block rounded-lg px-3 py-3 text-sm font-bold transition-all duration-300 ${isActive
+                        ? "bg-brand-gold/10 text-brand-navy"
+                        : "text-slate-700 hover:bg-slate-50 hover:pl-5"
+                      }`
+                    }
+                  >
+                    {link.label}
+                  </NavLink>
+                </motion.div>
+              ))}
+
+              <Button to="/booking" onClick={closeMenu} className="mt-2 justify-center">
+                Book a Cab
+              </Button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

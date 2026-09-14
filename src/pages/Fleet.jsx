@@ -1,6 +1,7 @@
 import { SlidersHorizontal, CarFront } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
 import CarCard from "../components/CarCard";
 import PageHeader from "../components/PageHeader";
 import Seo from "../components/Seo";
@@ -51,7 +52,12 @@ export default function Fleet() {
 
         <div className="container-page relative z-10">
           {(searchParams.get("pickup") || searchParams.get("drop")) && (
-            <div className="mb-8 flex animate-rise items-center gap-4 rounded-2xl border border-brand-gold/25 bg-brand-navy px-5 py-4 text-white">
+            <motion.div
+              initial={{ opacity: 0, y: -16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="mb-8 flex items-center gap-4 rounded-2xl border border-brand-gold/25 bg-brand-navy px-5 py-4 text-white"
+            >
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-gold/15 text-brand-gold">
                 <CarFront size={19} />
               </div>
@@ -63,10 +69,15 @@ export default function Fleet() {
                   {searchParams.get("pickup")} → {searchParams.get("drop")}
                 </p>
               </div>
-            </div>
+            </motion.div>
           )}
 
-          <div className="mb-8 flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_8px_24px_-12px_rgba(11,18,32,0.15)] sm:flex-row sm:items-center">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="mb-8 flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_8px_24px_-12px_rgba(11,18,32,0.15)] sm:flex-row sm:items-center"
+          >
             <div className="flex flex-wrap items-center gap-2">
               <span className="mr-1 flex h-9 w-9 items-center justify-center rounded-full bg-brand-navy/5 text-brand-navy">
                 <SlidersHorizontal size={16} />
@@ -75,12 +86,24 @@ export default function Fleet() {
                 <button
                   key={item}
                   onClick={() => setCategory(item)}
-                  className={`rounded-full px-4 py-2 text-sm font-bold capitalize transition-all duration-200 ${category === item
-                      ? "bg-brand-navy text-white shadow-md"
-                      : "bg-slate-100 text-slate-600 hover:bg-brand-gold/10 hover:text-brand-navy"
+                  className={`relative rounded-full px-4 py-2 text-sm font-bold capitalize transition-colors duration-200 ${category === item
+                      ? "text-white"
+                      : "text-slate-600 hover:text-brand-navy"
                     }`}
                 >
-                  {item}
+                  {category === item && (
+                    <motion.span
+                      layoutId="fleet-category-pill"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      className="absolute inset-0 rounded-full bg-brand-navy shadow-md"
+                    />
+                  )}
+                  <span
+                    className={`relative z-10 ${category !== item ? "" : ""
+                      }`}
+                  >
+                    {item}
+                  </span>
                 </button>
               ))}
             </div>
@@ -94,7 +117,7 @@ export default function Fleet() {
               <option value="low">Price: Low to high</option>
               <option value="high">Price: High to low</option>
             </select>
-          </div>
+          </motion.div>
 
           <div className="mb-5 flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-gold" />
@@ -104,20 +127,29 @@ export default function Fleet() {
             </p>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filteredCars.map((car, index) => (
-              <div
-                key={car.id}
-                className="animate-rise"
-                style={{ animationDelay: `${index * 70}ms` }}
-              >
-                <CarCard car={car} />
-              </div>
-            ))}
-          </div>
+          <motion.div layout className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <AnimatePresence mode="popLayout">
+              {filteredCars.map((car) => (
+                <motion.div
+                  key={car.id}
+                  layout
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.35 }}
+                >
+                  <CarCard car={car} />
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </motion.div>
 
           {filteredCars.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 py-20 text-center">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 py-20 text-center"
+            >
               <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-brand-navy/5 text-brand-navy">
                 <CarFront size={24} />
               </div>
@@ -127,7 +159,7 @@ export default function Fleet() {
               <p className="mt-1 text-sm text-slate-400">
                 Try a different category or clear your filters.
               </p>
-            </div>
+            </motion.div>
           )}
         </div>
       </section>

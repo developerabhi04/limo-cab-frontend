@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
 import { cars } from "../data/cars";
 
 const steps = [
@@ -42,12 +43,20 @@ const initialForm = {
 };
 
 function FieldError({ message }) {
-  if (!message) return null;
-
   return (
-    <p className="mt-1 text-xs font-semibold text-red-500" role="alert">
-      {message}
-    </p>
+    <AnimatePresence>
+      {message && (
+        <motion.p
+          initial={{ opacity: 0, y: -4, height: 0 }}
+          animate={{ opacity: 1, y: 0, height: "auto" }}
+          exit={{ opacity: 0, height: 0 }}
+          className="mt-1 text-xs font-semibold text-red-500"
+          role="alert"
+        >
+          {message}
+        </motion.p>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -67,6 +76,12 @@ function getToday() {
   return new Date().toISOString().split("T")[0];
 }
 
+const stepVariants = {
+  enter: (direction) => ({ opacity: 0, x: direction > 0 ? 40 : -40 }),
+  center: { opacity: 1, x: 0 },
+  exit: (direction) => ({ opacity: 0, x: direction > 0 ? -40 : 40 }),
+};
+
 export default function Booking() {
   const [searchParams] = useSearchParams();
   const formHeadingRef = useRef(null);
@@ -80,6 +95,7 @@ export default function Booking() {
   const tripTypeFromSearch = searchParams.get("tripType") || "local";
 
   const [step, setStep] = useState(1);
+  const [direction, setDirection] = useState(1);
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
@@ -224,6 +240,7 @@ export default function Booking() {
     if (!isValid) return;
 
     if (step < 3) {
+      setDirection(1);
       setStep((currentStep) => currentStep + 1);
     }
   };
@@ -231,6 +248,7 @@ export default function Booking() {
   const previousStep = () => {
     if (step > 1) {
       setErrors({});
+      setDirection(-1);
       setStep((currentStep) => currentStep - 1);
     }
   };
@@ -271,10 +289,20 @@ export default function Booking() {
     return (
       <section className="section-space bg-slate-50">
         <div className="container-page max-w-2xl">
-          <div className="rounded-3xl border border-brand-gold/15 bg-brand-navy px-5 py-12 text-center text-white shadow-elevated sm:px-12 sm:py-16">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gold-gradient text-brand-navy">
+          <motion.div
+            initial={{ opacity: 0, y: 30, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            className="rounded-3xl border border-brand-gold/15 bg-brand-navy px-5 py-12 text-center text-white shadow-elevated sm:px-12 sm:py-16"
+          >
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ type: "spring", stiffness: 260, damping: 14, delay: 0.15 }}
+              className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gold-gradient text-brand-navy"
+            >
               <Check size={32} />
-            </div>
+            </motion.div>
 
             <p className="mt-6 text-xs font-extrabold uppercase tracking-[0.2em] text-brand-gold">
               Request received
@@ -289,7 +317,12 @@ export default function Booking() {
               vehicle, fare and driver details.
             </p>
 
-            <div className="mx-auto mt-8 max-w-md rounded-2xl border border-white/10 bg-white/5 p-5 text-left text-sm">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3, duration: 0.4 }}
+              className="mx-auto mt-8 max-w-md rounded-2xl border border-white/10 bg-white/5 p-5 text-left text-sm"
+            >
               <p className="break-words">
                 <span className="text-slate-400">Passenger: </span>
                 {form.name}
@@ -312,16 +345,18 @@ export default function Booking() {
                 <span className="text-slate-400">Vehicle: </span>
                 {selectedCar?.name || "Vehicle not selected"}
               </p>
-            </div>
+            </motion.div>
 
-            <button
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
               type="button"
               onClick={resetBooking}
               className="mt-8 inline-flex items-center justify-center rounded-xl border border-brand-gold/40 px-5 py-3 text-sm font-bold text-brand-gold transition hover:bg-white/10"
             >
               Create another booking
-            </button>
-          </div>
+            </motion.button>
+          </motion.div>
         </div>
       </section>
     );
@@ -331,7 +366,12 @@ export default function Booking() {
     <section className="section-space bg-slate-50">
       <div className="container-page">
         <div className="mx-auto max-w-5xl">
-          <div className="mb-8 text-center sm:mb-10">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="mb-8 text-center sm:mb-10"
+          >
             <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.2em] text-brand-gold">
               Reserve your ride
             </p>
@@ -342,7 +382,7 @@ export default function Booking() {
               Complete the details below and our team will confirm your
               journey.
             </p>
-          </div>
+          </motion.div>
 
           <nav aria-label="Booking progress" className="mb-8 overflow-x-auto pb-1">
             <ol className="mx-auto flex min-w-[340px] items-center justify-center gap-2 sm:gap-8">
@@ -359,6 +399,7 @@ export default function Booking() {
                       type="button"
                       onClick={() => {
                         if (item.number < step) {
+                          setDirection(-1);
                           setErrors({});
                           setStep(item.number);
                         }
@@ -368,14 +409,19 @@ export default function Booking() {
                         }`}
                       aria-current={isActive ? "step" : undefined}
                     >
-                      <span
-                        className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold transition-colors duration-300 ${isActive || isComplete
-                          ? "bg-brand-navy text-brand-gold"
-                          : "bg-white text-slate-400"
+                      <motion.span
+                        animate={{
+                          scale: isActive ? 1.1 : 1,
+                          backgroundColor: isActive || isComplete ? "#0b1220" : "#ffffff",
+                        }}
+                        transition={{ duration: 0.3 }}
+                        className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold ${isActive || isComplete
+                          ? "text-brand-gold"
+                          : "text-slate-400"
                           }`}
                       >
                         {isComplete ? <Check size={17} /> : item.number}
-                      </span>
+                      </motion.span>
                       <span
                         className={`hidden text-sm font-bold sm:block ${isActive || isComplete
                           ? "text-brand-navy"
@@ -387,10 +433,15 @@ export default function Booking() {
                     </button>
 
                     {index !== steps.length - 1 && (
-                      <span
-                        className={`h-px min-w-[20px] flex-1 sm:min-w-[32px] ${step > item.number ? "bg-brand-gold" : "bg-slate-200"
-                          }`}
-                      />
+                      <span className="relative h-px min-w-[20px] flex-1 overflow-hidden bg-slate-200 sm:min-w-[32px]">
+                        <motion.span
+                          initial={false}
+                          animate={{ scaleX: step > item.number ? 1 : 0 }}
+                          transition={{ duration: 0.4, ease: "easeOut" }}
+                          style={{ originX: 0 }}
+                          className="absolute inset-0 bg-brand-gold"
+                        />
+                      </span>
                     )}
                   </li>
                 );
@@ -410,7 +461,7 @@ export default function Booking() {
 
           <form
             onSubmit={handleSubmit}
-            className="rounded-3xl border border-slate-100 bg-white p-4 shadow-soft sm:p-8"
+            className="overflow-hidden rounded-3xl border border-slate-100 bg-white p-4 shadow-soft sm:p-8"
           >
             <div
               ref={formHeadingRef}
@@ -418,562 +469,598 @@ export default function Booking() {
               className="outline-none"
               aria-live="polite"
             >
-              {step === 1 && (
-                <div>
-                  <div className="mb-7 flex items-start gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-gold/10 text-brand-gold">
-                      <MapPin size={22} />
+              <AnimatePresence mode="wait" custom={direction}>
+                {step === 1 && (
+                  <motion.div
+                    key="step1"
+                    custom={direction}
+                    variants={stepVariants}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={{ duration: 0.3, ease: "easeInOut" }}
+                  >
+                    <div className="mb-7 flex items-start gap-3">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-gold/10 text-brand-gold">
+                        <MapPin size={22} />
+                      </div>
+                      <div>
+                        <h2 className="text-xl font-extrabold text-brand-navy">
+                          Plan your journey
+                        </h2>
+                        <p className="mt-1 text-sm leading-6 text-slate-500">
+                          Tell us where and when you want to travel.
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h2 className="text-xl font-extrabold text-brand-navy">
-                        Plan your journey
-                      </h2>
-                      <p className="mt-1 text-sm leading-6 text-slate-500">
-                        Tell us where and when you want to travel.
-                      </p>
-                    </div>
-                  </div>
 
-                  <fieldset>
-                    <legend className="mb-3 text-sm font-bold text-slate-700">
-                      What type of journey do you need?
-                    </legend>
+                    <fieldset>
+                      <legend className="mb-3 text-sm font-bold text-slate-700">
+                        What type of journey do you need?
+                      </legend>
 
-                    <div className="grid gap-3 sm:grid-cols-3">
-                      {[
-                        {
-                          value: "local",
-                          label: "Local ride",
-                          description: "City travel",
-                          icon: CarFront,
-                        },
-                        {
-                          value: "airport",
-                          label: "Airport transfer",
-                          description: "Pickup or drop",
-                          icon: Plane,
-                        },
-                        {
-                          value: "outstation",
-                          label: "Outstation",
-                          description: "Long-distance trip",
-                          icon: Navigation,
-                        },
-                      ].map((type) => {
-                        const Icon = type.icon;
-                        const selected = form.tripType === type.value;
+                      <div className="grid gap-3 sm:grid-cols-3">
+                        {[
+                          {
+                            value: "local",
+                            label: "Local ride",
+                            description: "City travel",
+                            icon: CarFront,
+                          },
+                          {
+                            value: "airport",
+                            label: "Airport transfer",
+                            description: "Pickup or drop",
+                            icon: Plane,
+                          },
+                          {
+                            value: "outstation",
+                            label: "Outstation",
+                            description: "Long-distance trip",
+                            icon: Navigation,
+                          },
+                        ].map((type) => {
+                          const Icon = type.icon;
+                          const selected = form.tripType === type.value;
 
-                        return (
-                          <label
-                            key={type.value}
-                            className={`cursor-pointer rounded-2xl border-2 p-4 transition-all duration-200 ${selected
-                              ? "border-brand-gold bg-brand-gold/5"
-                              : "border-slate-100 hover:border-brand-gold/40"
-                              }`}
-                          >
-                            <input
-                              type="radio"
-                              name="tripType"
-                              value={type.value}
-                              checked={selected}
-                              onChange={() => selectTripType(type.value)}
-                              className="sr-only"
-                            />
-                            <span className="flex items-start gap-3">
-                              <Icon
-                                size={22}
-                                className={
-                                  selected ? "text-brand-gold" : "text-slate-400"
-                                }
+                          return (
+                            <motion.label
+                              key={type.value}
+                              whileHover={{ y: -2 }}
+                              className={`cursor-pointer rounded-2xl border-2 p-4 transition-colors duration-200 ${selected
+                                ? "border-brand-gold bg-brand-gold/5"
+                                : "border-slate-100 hover:border-brand-gold/40"
+                                }`}
+                            >
+                              <input
+                                type="radio"
+                                name="tripType"
+                                value={type.value}
+                                checked={selected}
+                                onChange={() => selectTripType(type.value)}
+                                className="sr-only"
                               />
-                              <span>
-                                <span className="block text-sm font-extrabold text-brand-navy">
-                                  {type.label}
-                                </span>
-                                <span className="mt-1 block text-xs text-slate-500">
-                                  {type.description}
+                              <span className="flex items-start gap-3">
+                                <Icon
+                                  size={22}
+                                  className={
+                                    selected ? "text-brand-gold" : "text-slate-400"
+                                  }
+                                />
+                                <span>
+                                  <span className="block text-sm font-extrabold text-brand-navy">
+                                    {type.label}
+                                  </span>
+                                  <span className="mt-1 block text-xs text-slate-500">
+                                    {type.description}
+                                  </span>
                                 </span>
                               </span>
-                            </span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  </fieldset>
-
-                  <fieldset className="mt-6">
-                    <legend className="mb-3 text-sm font-bold text-slate-700">
-                      Journey type
-                    </legend>
-
-                    <div className="flex flex-wrap gap-3">
-                      <label
-                        className={`cursor-pointer rounded-xl border-2 px-4 py-3 text-sm font-bold transition-all duration-200 ${form.journeyType === "one-way"
-                          ? "border-brand-gold bg-brand-gold/5 text-brand-navy"
-                          : "border-slate-100 text-slate-600"
-                          }`}
-                      >
-                        <input
-                          type="radio"
-                          name="journeyType"
-                          value="one-way"
-                          checked={form.journeyType === "one-way"}
-                          onChange={() => selectJourneyType("one-way")}
-                          className="sr-only"
-                        />
-                        One-way trip
-                      </label>
-
-                      <label
-                        className={`cursor-pointer rounded-xl border-2 px-4 py-3 text-sm font-bold transition-all duration-200 ${form.journeyType === "round-trip"
-                          ? "border-brand-gold bg-brand-gold/5 text-brand-navy"
-                          : "border-slate-100 text-slate-600"
-                          }`}
-                      >
-                        <input
-                          type="radio"
-                          name="journeyType"
-                          value="round-trip"
-                          checked={form.journeyType === "round-trip"}
-                          onChange={() => selectJourneyType("round-trip")}
-                          className="sr-only"
-                        />
-                        Round trip
-                      </label>
-                    </div>
-                  </fieldset>
-
-                  <div className="mt-7 grid gap-5 md:grid-cols-2">
-                    <div>
-                      <FormLabel htmlFor="pickup" required>
-                        Pickup location
-                      </FormLabel>
-                      <div className="relative">
-                        <MapPin
-                          size={18}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gold"
-                        />
-                        <input
-                          id="pickup"
-                          name="pickup"
-                          value={form.pickup}
-                          onChange={updateField}
-                          placeholder="e.g. Gurgaon, Sector 17"
-                          className={`input-control pl-10 ${errors.pickup ? "border-red-400" : ""
-                            }`}
-                          aria-invalid={Boolean(errors.pickup)}
-                        />
+                            </motion.label>
+                          );
+                        })}
                       </div>
-                      <FieldError message={errors.pickup} />
-                    </div>
+                    </fieldset>
 
-                    <div>
-                      <FormLabel htmlFor="drop" required>
-                        Drop location
-                      </FormLabel>
-                      <div className="relative">
-                        <Navigation
-                          size={18}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gold"
-                        />
-                        <input
-                          id="drop"
-                          name="drop"
-                          value={form.drop}
-                          onChange={updateField}
-                          placeholder="e.g. Delhi Airport"
-                          className={`input-control pl-10 ${errors.drop ? "border-red-400" : ""
+                    <fieldset className="mt-6">
+                      <legend className="mb-3 text-sm font-bold text-slate-700">
+                        Journey type
+                      </legend>
+
+                      <div className="flex flex-wrap gap-3">
+                        <label
+                          className={`cursor-pointer rounded-xl border-2 px-4 py-3 text-sm font-bold transition-all duration-200 ${form.journeyType === "one-way"
+                            ? "border-brand-gold bg-brand-gold/5 text-brand-navy"
+                            : "border-slate-100 text-slate-600"
                             }`}
-                          aria-invalid={Boolean(errors.drop)}
-                        />
-                      </div>
-                      <FieldError message={errors.drop} />
-                    </div>
+                        >
+                          <input
+                            type="radio"
+                            name="journeyType"
+                            value="one-way"
+                            checked={form.journeyType === "one-way"}
+                            onChange={() => selectJourneyType("one-way")}
+                            className="sr-only"
+                          />
+                          One-way trip
+                        </label>
 
-                    <div>
-                      <FormLabel htmlFor="date" required>
-                        Pickup date
-                      </FormLabel>
-                      <div className="relative">
-                        <CalendarDays
-                          size={18}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gold"
-                        />
-                        <input
-                          id="date"
-                          name="date"
-                          type="date"
-                          min={getToday()}
-                          value={form.date}
-                          onChange={updateField}
-                          className={`input-control pl-10 ${errors.date ? "border-red-400" : ""
+                        <label
+                          className={`cursor-pointer rounded-xl border-2 px-4 py-3 text-sm font-bold transition-all duration-200 ${form.journeyType === "round-trip"
+                            ? "border-brand-gold bg-brand-gold/5 text-brand-navy"
+                            : "border-slate-100 text-slate-600"
                             }`}
-                          aria-invalid={Boolean(errors.date)}
-                        />
+                        >
+                          <input
+                            type="radio"
+                            name="journeyType"
+                            value="round-trip"
+                            checked={form.journeyType === "round-trip"}
+                            onChange={() => selectJourneyType("round-trip")}
+                            className="sr-only"
+                          />
+                          Round trip
+                        </label>
                       </div>
-                      <FieldError message={errors.date} />
-                    </div>
+                    </fieldset>
 
-                    <div>
-                      <FormLabel htmlFor="time" required>
-                        Pickup time
-                      </FormLabel>
-                      <div className="relative">
-                        <Clock3
-                          size={18}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gold"
-                        />
-                        <input
-                          id="time"
-                          name="time"
-                          type="time"
-                          value={form.time}
-                          onChange={updateField}
-                          className={`input-control pl-10 ${errors.time ? "border-red-400" : ""
-                            }`}
-                          aria-invalid={Boolean(errors.time)}
-                        />
-                      </div>
-                      <FieldError message={errors.time} />
-                    </div>
-
-                    {isRoundTrip && (
-                      <>
-                        <div>
-                          <FormLabel htmlFor="returnDate" required>
-                            Return date
-                          </FormLabel>
-                          <div className="relative">
-                            <CalendarDays
-                              size={18}
-                              className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gold"
-                            />
-                            <input
-                              id="returnDate"
-                              name="returnDate"
-                              type="date"
-                              min={form.date || getToday()}
-                              value={form.returnDate}
-                              onChange={updateField}
-                              className={`input-control pl-10 ${errors.returnDate ? "border-red-400" : ""
-                                }`}
-                              aria-invalid={Boolean(errors.returnDate)}
-                            />
-                          </div>
-                          <FieldError message={errors.returnDate} />
+                    <div className="mt-7 grid gap-5 md:grid-cols-2">
+                      <div>
+                        <FormLabel htmlFor="pickup" required>
+                          Pickup location
+                        </FormLabel>
+                        <div className="relative">
+                          <MapPin
+                            size={18}
+                            className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gold"
+                          />
+                          <input
+                            id="pickup"
+                            name="pickup"
+                            value={form.pickup}
+                            onChange={updateField}
+                            placeholder="e.g. Gurgaon, Sector 17"
+                            className={`input-control pl-10 ${errors.pickup ? "border-red-400" : ""
+                              }`}
+                            aria-invalid={Boolean(errors.pickup)}
+                          />
                         </div>
+                        <FieldError message={errors.pickup} />
+                      </div>
 
-                        <div>
-                          <FormLabel htmlFor="returnTime" required>
-                            Return time
-                          </FormLabel>
-                          <div className="relative">
-                            <Clock3
-                              size={18}
-                              className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gold"
-                            />
-                            <input
-                              id="returnTime"
-                              name="returnTime"
-                              type="time"
-                              value={form.returnTime}
-                              onChange={updateField}
-                              className={`input-control pl-10 ${errors.returnTime ? "border-red-400" : ""
-                                }`}
-                              aria-invalid={Boolean(errors.returnTime)}
-                            />
-                          </div>
-                          <FieldError message={errors.returnTime} />
+                      <div>
+                        <FormLabel htmlFor="drop" required>
+                          Drop location
+                        </FormLabel>
+                        <div className="relative">
+                          <Navigation
+                            size={18}
+                            className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gold"
+                          />
+                          <input
+                            id="drop"
+                            name="drop"
+                            value={form.drop}
+                            onChange={updateField}
+                            placeholder="e.g. Delhi Airport"
+                            className={`input-control pl-10 ${errors.drop ? "border-red-400" : ""
+                              }`}
+                            aria-invalid={Boolean(errors.drop)}
+                          />
                         </div>
-                      </>
+                        <FieldError message={errors.drop} />
+                      </div>
+
+                      <div>
+                        <FormLabel htmlFor="date" required>
+                          Pickup date
+                        </FormLabel>
+                        <div className="relative">
+                          <CalendarDays
+                            size={18}
+                            className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gold"
+                          />
+                          <input
+                            id="date"
+                            name="date"
+                            type="date"
+                            min={getToday()}
+                            value={form.date}
+                            onChange={updateField}
+                            className={`input-control pl-10 ${errors.date ? "border-red-400" : ""
+                              }`}
+                            aria-invalid={Boolean(errors.date)}
+                          />
+                        </div>
+                        <FieldError message={errors.date} />
+                      </div>
+
+                      <div>
+                        <FormLabel htmlFor="time" required>
+                          Pickup time
+                        </FormLabel>
+                        <div className="relative">
+                          <Clock3
+                            size={18}
+                            className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gold"
+                          />
+                          <input
+                            id="time"
+                            name="time"
+                            type="time"
+                            value={form.time}
+                            onChange={updateField}
+                            className={`input-control pl-10 ${errors.time ? "border-red-400" : ""
+                              }`}
+                            aria-invalid={Boolean(errors.time)}
+                          />
+                        </div>
+                        <FieldError message={errors.time} />
+                      </div>
+
+                      {isRoundTrip && (
+                        <>
+                          <div>
+                            <FormLabel htmlFor="returnDate" required>
+                              Return date
+                            </FormLabel>
+                            <div className="relative">
+                              <CalendarDays
+                                size={18}
+                                className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gold"
+                              />
+                              <input
+                                id="returnDate"
+                                name="returnDate"
+                                type="date"
+                                min={form.date || getToday()}
+                                value={form.returnDate}
+                                onChange={updateField}
+                                className={`input-control pl-10 ${errors.returnDate ? "border-red-400" : ""
+                                  }`}
+                                aria-invalid={Boolean(errors.returnDate)}
+                              />
+                            </div>
+                            <FieldError message={errors.returnDate} />
+                          </div>
+
+                          <div>
+                            <FormLabel htmlFor="returnTime" required>
+                              Return time
+                            </FormLabel>
+                            <div className="relative">
+                              <Clock3
+                                size={18}
+                                className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gold"
+                              />
+                              <input
+                                id="returnTime"
+                                name="returnTime"
+                                type="time"
+                                value={form.returnTime}
+                                onChange={updateField}
+                                className={`input-control pl-10 ${errors.returnTime ? "border-red-400" : ""
+                                  }`}
+                                aria-invalid={Boolean(errors.returnTime)}
+                              />
+                            </div>
+                            <FieldError message={errors.returnTime} />
+                          </div>
+                        </>
+                      )}
+
+                      <div>
+                        <FormLabel htmlFor="passengers">Passengers</FormLabel>
+                        <div className="relative">
+                          <Users
+                            size={18}
+                            className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gold"
+                          />
+                          <select
+                            id="passengers"
+                            name="passengers"
+                            value={form.passengers}
+                            onChange={updateField}
+                            className="input-control appearance-none pl-10"
+                          >
+                            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+                              <option key={n} value={n}>
+                                {n}
+                                {n === 9 ? "+" : ""} passenger{n > 1 ? "s" : ""}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <FormLabel htmlFor="luggage">Luggage</FormLabel>
+                        <div className="relative">
+                          <Luggage
+                            size={18}
+                            className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gold"
+                          />
+                          <select
+                            id="luggage"
+                            name="luggage"
+                            value={form.luggage}
+                            onChange={updateField}
+                            className="input-control appearance-none pl-10"
+                          >
+                            <option value="0">No luggage</option>
+                            <option value="1">1 bag</option>
+                            <option value="2">2 bags</option>
+                            <option value="3">3 bags</option>
+                            <option value="4">4+ bags</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+
+                {step === 2 && (
+                  <motion.div
+                    key="step2"
+                    custom={direction}
+                    variants={stepVariants}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={{ duration: 0.3, ease: "easeInOut" }}
+                  >
+                    <div className="mb-7 flex items-start gap-3">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-gold/10 text-brand-gold">
+                        <CarFront size={22} />
+                      </div>
+                      <div>
+                        <h2 className="text-xl font-extrabold text-brand-navy">
+                          Choose your vehicle
+                        </h2>
+                        <p className="mt-1 text-sm leading-6 text-slate-500">
+                          Select the vehicle that suits your journey.
+                        </p>
+                      </div>
+                    </div>
+
+                    {errors.car && (
+                      <div
+                        className="mb-5 rounded-xl bg-red-50 p-3 text-sm font-medium text-red-700"
+                        role="alert"
+                      >
+                        {errors.car}
+                      </div>
                     )}
 
-                    <div>
-                      <FormLabel htmlFor="passengers">Passengers</FormLabel>
-                      <div className="relative">
-                        <Users
-                          size={18}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gold"
-                        />
-                        <select
-                          id="passengers"
-                          name="passengers"
-                          value={form.passengers}
-                          onChange={updateField}
-                          className="input-control appearance-none pl-10"
-                        >
-                          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
-                            <option key={n} value={n}>
-                              {n}
-                              {n === 9 ? "+" : ""} passenger{n > 1 ? "s" : ""}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
+                    <fieldset>
+                      <legend className="sr-only">Available vehicles</legend>
+                      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {cars.map((car) => {
+                          const selected = form.car === car.id;
 
-                    <div>
-                      <FormLabel htmlFor="luggage">Luggage</FormLabel>
-                      <div className="relative">
-                        <Luggage
-                          size={18}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-gold"
-                        />
-                        <select
-                          id="luggage"
-                          name="luggage"
-                          value={form.luggage}
-                          onChange={updateField}
-                          className="input-control appearance-none pl-10"
-                        >
-                          <option value="0">No luggage</option>
-                          <option value="1">1 bag</option>
-                          <option value="2">2 bags</option>
-                          <option value="3">3 bags</option>
-                          <option value="4">4+ bags</option>
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {step === 2 && (
-                <div>
-                  <div className="mb-7 flex items-start gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-gold/10 text-brand-gold">
-                      <CarFront size={22} />
-                    </div>
-                    <div>
-                      <h2 className="text-xl font-extrabold text-brand-navy">
-                        Choose your vehicle
-                      </h2>
-                      <p className="mt-1 text-sm leading-6 text-slate-500">
-                        Select the vehicle that suits your journey.
-                      </p>
-                    </div>
-                  </div>
-
-                  {errors.car && (
-                    <div
-                      className="mb-5 rounded-xl bg-red-50 p-3 text-sm font-medium text-red-700"
-                      role="alert"
-                    >
-                      {errors.car}
-                    </div>
-                  )}
-
-                  <fieldset>
-                    <legend className="sr-only">Available vehicles</legend>
-                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                      {cars.map((car) => {
-                        const selected = form.car === car.id;
-
-                        return (
-                          <label
-                            key={car.id}
-                            className={`group cursor-pointer overflow-hidden rounded-2xl border-2 transition-all duration-300 ${selected
-                              ? "border-brand-gold shadow-elevated"
-                              : "border-slate-100 hover:-translate-y-1 hover:border-brand-gold/40 hover:shadow-md"
-                              }`}
-                          >
-                            <input
-                              type="radio"
-                              name="car"
-                              value={car.id}
-                              checked={selected}
-                              onChange={updateField}
-                              className="sr-only"
-                            />
-
-                            <div className="relative">
-                              <img
-                                src={car.image}
-                                alt={car.name}
-                                className="h-40 w-full object-cover transition-transform duration-300 group-hover:scale-105 sm:h-36"
+                          return (
+                            <motion.label
+                              key={car.id}
+                              whileHover={{ y: -4 }}
+                              transition={{ type: "spring", stiffness: 260, damping: 20 }}
+                              className={`group cursor-pointer overflow-hidden rounded-2xl border-2 transition-colors duration-300 ${selected
+                                ? "border-brand-gold shadow-elevated"
+                                : "border-slate-100 hover:border-brand-gold/40 hover:shadow-md"
+                                }`}
+                            >
+                              <input
+                                type="radio"
+                                name="car"
+                                value={car.id}
+                                checked={selected}
+                                onChange={updateField}
+                                className="sr-only"
                               />
-                              {selected && (
-                                <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-brand-navy text-brand-gold shadow">
-                                  <Check size={17} />
-                                </span>
-                              )}
-                            </div>
 
-                            <div className="p-4">
-                              <div className="flex items-start justify-between gap-3">
-                                <div>
-                                  <h3 className="font-extrabold text-brand-navy">
-                                    {car.name}
-                                  </h3>
-                                  <p className="mt-1 text-xs text-slate-500">
-                                    {car.category}
+                              <div className="relative">
+                                <img
+                                  src={car.image}
+                                  alt={car.name}
+                                  className="h-40 w-full object-cover transition-transform duration-300 group-hover:scale-105 sm:h-36"
+                                />
+                                {selected && (
+                                  <motion.span
+                                    initial={{ scale: 0 }}
+                                    animate={{ scale: 1 }}
+                                    transition={{ type: "spring", stiffness: 300, damping: 15 }}
+                                    className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-brand-navy text-brand-gold shadow"
+                                  >
+                                    <Check size={17} />
+                                  </motion.span>
+                                )}
+                              </div>
+
+                              <div className="p-4">
+                                <div className="flex items-start justify-between gap-3">
+                                  <div>
+                                    <h3 className="font-extrabold text-brand-navy">
+                                      {car.name}
+                                    </h3>
+                                    <p className="mt-1 text-xs text-slate-500">
+                                      {car.category}
+                                    </p>
+                                  </div>
+                                  <p className="whitespace-nowrap font-extrabold text-brand-gold">
+                                    ₹{car.price}/km
                                   </p>
                                 </div>
-                                <p className="whitespace-nowrap font-extrabold text-brand-gold">
-                                  ₹{car.price}/km
-                                </p>
+
+                                <div className="mt-4 flex gap-4 border-t border-slate-100 pt-3 text-xs text-slate-500">
+                                  <span>{car.seats} seats</span>
+                                  <span>{car.bags} bags</span>
+                                  <span>★ {car.rating}</span>
+                                </div>
                               </div>
+                            </motion.label>
+                          );
+                        })}
+                      </div>
+                    </fieldset>
+                  </motion.div>
+                )}
 
-                              <div className="mt-4 flex gap-4 border-t border-slate-100 pt-3 text-xs text-slate-500">
-                                <span>{car.seats} seats</span>
-                                <span>{car.bags} bags</span>
-                                <span>★ {car.rating}</span>
-                              </div>
-                            </div>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  </fieldset>
-                </div>
-              )}
-
-              {step === 3 && (
-                <div>
-                  <div className="mb-7 flex items-start gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-gold/10 text-brand-gold">
-                      <UserRound size={22} />
-                    </div>
-                    <div>
-                      <h2 className="text-xl font-extrabold text-brand-navy">
-                        Passenger details
-                      </h2>
-                      <p className="mt-1 text-sm leading-6 text-slate-500">
-                        We need these details to confirm your booking.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid gap-5 md:grid-cols-2">
-                    <div>
-                      <FormLabel htmlFor="name" required>
-                        Full name
-                      </FormLabel>
-                      <input
-                        id="name"
-                        name="name"
-                        value={form.name}
-                        onChange={updateField}
-                        placeholder="Your full name"
-                        autoComplete="name"
-                        className={`input-control ${errors.name ? "border-red-400" : ""
-                          }`}
-                        aria-invalid={Boolean(errors.name)}
-                      />
-                      <FieldError message={errors.name} />
+                {step === 3 && (
+                  <motion.div
+                    key="step3"
+                    custom={direction}
+                    variants={stepVariants}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={{ duration: 0.3, ease: "easeInOut" }}
+                  >
+                    <div className="mb-7 flex items-start gap-3">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-gold/10 text-brand-gold">
+                        <UserRound size={22} />
+                      </div>
+                      <div>
+                        <h2 className="text-xl font-extrabold text-brand-navy">
+                          Passenger details
+                        </h2>
+                        <p className="mt-1 text-sm leading-6 text-slate-500">
+                          We need these details to confirm your booking.
+                        </p>
+                      </div>
                     </div>
 
-                    <div>
-                      <FormLabel htmlFor="phone" required>
-                        Phone number
-                      </FormLabel>
-                      <input
-                        id="phone"
-                        name="phone"
-                        type="tel"
-                        value={form.phone}
-                        onChange={updateField}
-                        placeholder="+91 98765 43210"
-                        autoComplete="tel"
-                        className={`input-control ${errors.phone ? "border-red-400" : ""
-                          }`}
-                        aria-invalid={Boolean(errors.phone)}
-                      />
-                      <FieldError message={errors.phone} />
+                    <div className="grid gap-5 md:grid-cols-2">
+                      <div>
+                        <FormLabel htmlFor="name" required>
+                          Full name
+                        </FormLabel>
+                        <input
+                          id="name"
+                          name="name"
+                          value={form.name}
+                          onChange={updateField}
+                          placeholder="Your full name"
+                          autoComplete="name"
+                          className={`input-control ${errors.name ? "border-red-400" : ""
+                            }`}
+                          aria-invalid={Boolean(errors.name)}
+                        />
+                        <FieldError message={errors.name} />
+                      </div>
+
+                      <div>
+                        <FormLabel htmlFor="phone" required>
+                          Phone number
+                        </FormLabel>
+                        <input
+                          id="phone"
+                          name="phone"
+                          type="tel"
+                          value={form.phone}
+                          onChange={updateField}
+                          placeholder="+91 98765 43210"
+                          autoComplete="tel"
+                          className={`input-control ${errors.phone ? "border-red-400" : ""
+                            }`}
+                          aria-invalid={Boolean(errors.phone)}
+                        />
+                        <FieldError message={errors.phone} />
+                      </div>
+
+                      <div>
+                        <FormLabel htmlFor="email" required>
+                          Email address
+                        </FormLabel>
+                        <input
+                          id="email"
+                          name="email"
+                          type="email"
+                          value={form.email}
+                          onChange={updateField}
+                          placeholder="you@example.com"
+                          autoComplete="email"
+                          className={`input-control ${errors.email ? "border-red-400" : ""
+                            }`}
+                          aria-invalid={Boolean(errors.email)}
+                        />
+                        <FieldError message={errors.email} />
+                      </div>
+
+                      <div>
+                        <FormLabel htmlFor="notes">Special request</FormLabel>
+                        <input
+                          id="notes"
+                          name="notes"
+                          value={form.notes}
+                          onChange={updateField}
+                          placeholder="Optional"
+                          className="input-control"
+                        />
+                      </div>
                     </div>
 
-                    <div>
-                      <FormLabel htmlFor="email" required>
-                        Email address
-                      </FormLabel>
-                      <input
-                        id="email"
-                        name="email"
-                        type="email"
-                        value={form.email}
-                        onChange={updateField}
-                        placeholder="you@example.com"
-                        autoComplete="email"
-                        className={`input-control ${errors.email ? "border-red-400" : ""
-                          }`}
-                        aria-invalid={Boolean(errors.email)}
-                      />
-                      <FieldError message={errors.email} />
-                    </div>
+                    <div className="mt-7 rounded-2xl bg-slate-50 p-4 sm:p-5">
+                      <div className="flex items-center justify-between gap-3">
+                        <h3 className="font-extrabold text-brand-navy">
+                          Booking summary
+                        </h3>
+                        <ShieldCheck size={20} className="text-brand-gold" />
+                      </div>
 
-                    <div>
-                      <FormLabel htmlFor="notes">Special request</FormLabel>
-                      <input
-                        id="notes"
-                        name="notes"
-                        value={form.notes}
-                        onChange={updateField}
-                        placeholder="Optional"
-                        className="input-control"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="mt-7 rounded-2xl bg-slate-50 p-4 sm:p-5">
-                    <div className="flex items-center justify-between gap-3">
-                      <h3 className="font-extrabold text-brand-navy">
-                        Booking summary
-                      </h3>
-                      <ShieldCheck size={20} className="text-brand-gold" />
-                    </div>
-
-                    <div className="mt-4 grid gap-3 text-sm text-slate-600 sm:grid-cols-2">
-                      <p className="break-words">
-                        <span className="font-bold text-slate-800">From: </span>
-                        {form.pickup || "Not selected"}
-                      </p>
-                      <p className="break-words">
-                        <span className="font-bold text-slate-800">To: </span>
-                        {form.drop || "Not selected"}
-                      </p>
-                      <p>
-                        <span className="font-bold text-slate-800">Date: </span>
-                        {form.date || "Not selected"}
-                      </p>
-                      <p>
-                        <span className="font-bold text-slate-800">Time: </span>
-                        {form.time || "Not selected"}
-                      </p>
-                      {isRoundTrip && (
+                      <div className="mt-4 grid gap-3 text-sm text-slate-600 sm:grid-cols-2">
+                        <p className="break-words">
+                          <span className="font-bold text-slate-800">From: </span>
+                          {form.pickup || "Not selected"}
+                        </p>
+                        <p className="break-words">
+                          <span className="font-bold text-slate-800">To: </span>
+                          {form.drop || "Not selected"}
+                        </p>
+                        <p>
+                          <span className="font-bold text-slate-800">Date: </span>
+                          {form.date || "Not selected"}
+                        </p>
+                        <p>
+                          <span className="font-bold text-slate-800">Time: </span>
+                          {form.time || "Not selected"}
+                        </p>
+                        {isRoundTrip && (
+                          <p>
+                            <span className="font-bold text-slate-800">
+                              Return:{" "}
+                            </span>
+                            {form.returnDate || "Not selected"} at{" "}
+                            {form.returnTime || "Not selected"}
+                          </p>
+                        )}
                         <p>
                           <span className="font-bold text-slate-800">
-                            Return:{" "}
+                            Passengers:{" "}
                           </span>
-                          {form.returnDate || "Not selected"} at{" "}
-                          {form.returnTime || "Not selected"}
+                          {form.passengers}
                         </p>
-                      )}
-                      <p>
-                        <span className="font-bold text-slate-800">
-                          Passengers:{" "}
-                        </span>
-                        {form.passengers}
-                      </p>
-                      <p>
-                        <span className="font-bold text-slate-800">
-                          Luggage:{" "}
-                        </span>
-                        {form.luggage}
-                      </p>
-                      <p className="break-words sm:col-span-2">
-                        <span className="font-bold text-slate-800">
-                          Vehicle:{" "}
-                        </span>
-                        {selectedCar?.name || "Not selected"}
-                      </p>
+                        <p>
+                          <span className="font-bold text-slate-800">
+                            Luggage:{" "}
+                          </span>
+                          {form.luggage}
+                        </p>
+                        <p className="break-words sm:col-span-2">
+                          <span className="font-bold text-slate-800">
+                            Vehicle:{" "}
+                          </span>
+                          {selectedCar?.name || "Not selected"}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                </div>
-              )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             <div className="mt-8 flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
-              <button
+              <motion.button
+                whileHover={{ scale: step === 1 ? 1 : 1.03 }}
+                whileTap={{ scale: step === 1 ? 1 : 0.97 }}
                 type="button"
                 onClick={previousStep}
                 disabled={step === 1}
@@ -981,26 +1068,30 @@ export default function Booking() {
               >
                 <ArrowLeft size={17} />
                 Back
-              </button>
+              </motion.button>
 
               {step < 3 ? (
-                <button
+                <motion.button
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
                   type="button"
                   onClick={nextStep}
                   className="btn-primary w-full sm:w-auto"
                 >
                   Continue
                   <ArrowRight size={17} />
-                </button>
+                </motion.button>
               ) : (
-                <button
+                <motion.button
+                  whileHover={{ scale: isSubmitting ? 1 : 1.03 }}
+                  whileTap={{ scale: isSubmitting ? 1 : 0.97 }}
                   type="submit"
                   disabled={isSubmitting}
                   className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                 >
                   {isSubmitting ? "Submitting..." : "Submit booking"}
                   <Check size={17} />
-                </button>
+                </motion.button>
               )}
             </div>
           </form>

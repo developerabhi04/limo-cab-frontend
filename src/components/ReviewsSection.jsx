@@ -1,5 +1,6 @@
 import { MessageSquareText, Send, Star, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 
 const defaultReviews = [
   {
@@ -56,8 +57,10 @@ function RatingStars({ rating, interactive = false, value, onChange }) {
                   className="sr-only"
                 />
 
-                <span
-                  className={`flex h-10 w-10 items-center justify-center rounded-lg border transition-all duration-200 ${isSelected
+                <motion.span
+                  whileHover={{ scale: 1.2, rotate: 8 }}
+                  whileTap={{ scale: 0.9 }}
+                  className={`flex h-10 w-10 items-center justify-center rounded-lg border transition-colors duration-200 ${isSelected
                     ? "border-brand-gold bg-brand-gold/10"
                     : "border-transparent hover:bg-brand-gold/5"
                     }`}
@@ -72,7 +75,7 @@ function RatingStars({ rating, interactive = false, value, onChange }) {
                         : "text-slate-300"
                     }
                   />
-                </span>
+                </motion.span>
               </label>
             );
           })}
@@ -195,7 +198,13 @@ export default function ReviewsSection() {
 
         <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_380px]">
           <div>
-            <div className="mb-6 flex items-center gap-4 rounded-2xl border border-brand-gold/15 bg-brand-navy p-5 text-white">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.5 }}
+              className="mb-6 flex items-center gap-4 rounded-2xl border border-brand-gold/15 bg-brand-navy p-5 text-white"
+            >
               <div className="min-w-[76px]">
                 <p className="text-3xl font-extrabold text-brand-gold">
                   {averageRating}
@@ -212,43 +221,55 @@ export default function ReviewsSection() {
                   Based on passenger experiences
                 </p>
               </div>
-            </div>
+            </motion.div>
 
             <div className="space-y-4">
-              {reviews.map((review, index) => (
-                <article
-                  key={review.id}
-                  className="card-elevated animate-rise p-5 sm:p-6"
-                  style={{ animationDelay: `${index * 60}ms` }}
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-gold/10 text-brand-gold">
-                        <UserRound size={21} />
+              <AnimatePresence initial={false}>
+                {reviews.map((review, index) => (
+                  <motion.article
+                    key={review.id}
+                    initial={{ opacity: 0, y: 24 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ duration: 0.4, delay: index * 0.05 }}
+                    whileHover={{ y: -4 }}
+                    className="card-elevated p-5 sm:p-6"
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-gold/10 text-brand-gold">
+                          <UserRound size={21} />
+                        </div>
+
+                        <div>
+                          <h3 className="font-extrabold text-brand-navy">
+                            {review.name}
+                          </h3>
+                          <p className="text-xs text-slate-400">
+                            {review.date}
+                          </p>
+                        </div>
                       </div>
 
-                      <div>
-                        <h3 className="font-extrabold text-brand-navy">
-                          {review.name}
-                        </h3>
-                        <p className="text-xs text-slate-400">
-                          {review.date}
-                        </p>
-                      </div>
+                      <RatingStars rating={review.rating} />
                     </div>
 
-                    <RatingStars rating={review.rating} />
-                  </div>
-
-                  <p className="mt-5 leading-7 text-slate-600">
-                    “{review.comment}”
-                  </p>
-                </article>
-              ))}
+                    <p className="mt-5 leading-7 text-slate-600">
+                      &ldquo;{review.comment}&rdquo;
+                    </p>
+                  </motion.article>
+                ))}
+              </AnimatePresence>
             </div>
           </div>
 
-          <div className="h-fit card-elevated p-5 sm:p-7">
+          <motion.div
+            initial={{ opacity: 0, x: 30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.6 }}
+            className="h-fit card-elevated p-5 sm:p-7"
+          >
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-navy text-brand-gold">
                 <MessageSquareText size={22} />
@@ -307,23 +328,33 @@ export default function ReviewsSection() {
                 />
               </label>
 
-              {message && (
-                <p
-                  className={`rounded-xl border px-3 py-2 text-sm font-medium ${message.startsWith("Thank")
-                    ? "border-brand-gold/20 bg-brand-gold/10 text-brand-navy"
-                    : "border-red-100 bg-red-50 text-red-600"
-                    }`}
-                >
-                  {message}
-                </p>
-              )}
+              <AnimatePresence>
+                {message && (
+                  <motion.p
+                    initial={{ opacity: 0, y: -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    className={`rounded-xl border px-3 py-2 text-sm font-medium ${message.startsWith("Thank")
+                      ? "border-brand-gold/20 bg-brand-gold/10 text-brand-navy"
+                      : "border-red-100 bg-red-50 text-red-600"
+                      }`}
+                  >
+                    {message}
+                  </motion.p>
+                )}
+              </AnimatePresence>
 
-              <button type="submit" className="btn-primary w-full">
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.97 }}
+                type="submit"
+                className="btn-primary w-full"
+              >
                 <Send size={17} />
                 Submit review
-              </button>
+              </motion.button>
             </form>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

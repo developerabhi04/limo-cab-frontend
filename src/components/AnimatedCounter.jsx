@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
 
 export default function AnimatedCounter({ target, suffix = "", duration = 1500 }) {
     const [count, setCount] = useState(0);
@@ -43,9 +44,15 @@ export default function AnimatedCounter({ target, suffix = "", duration = 1500 }
     }, [target, duration]);
 
     return (
-        <span ref={ref}>
+        <motion.span
+            ref={ref}
+            initial={{ opacity: 0, scale: 0.7 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ type: "spring", stiffness: 180, damping: 14 }}
+        >
             {count.toLocaleString()}
             {suffix}
-        </span>
+        </motion.span>
     );
 }

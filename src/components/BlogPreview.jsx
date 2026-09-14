@@ -1,10 +1,17 @@
-import {
-    ArrowRight,
-    CalendarDays,
-    Clock3,
-} from "lucide-react";
+import { ArrowRight, CalendarDays, Clock3 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import { blogs } from "../data/blogs";
+
+const staggerContainer = {
+    hidden: {},
+    show: { transition: { staggerChildren: 0.12 } },
+};
+
+const fadeUp = {
+    hidden: { opacity: 0, y: 30 },
+    show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
+};
 
 export default function BlogPreview() {
     const previewPosts = blogs.slice(0, 3);
@@ -16,7 +23,13 @@ export default function BlogPreview() {
 
             <div className="container-page relative z-10">
                 <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-                    <div className="max-w-2xl">
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.4 }}
+                        transition={{ duration: 0.6 }}
+                        className="max-w-2xl"
+                    >
                         <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.2em] text-brand-gold">
                             Travel journal
                         </p>
@@ -29,7 +42,7 @@ export default function BlogPreview() {
                             Practical guides to help you plan airport pickups, outstation
                             journeys, corporate travel and comfortable rides across Delhi NCR.
                         </p>
-                    </div>
+                    </motion.div>
 
                     <Link
                         to="/blogs"
@@ -43,15 +56,23 @@ export default function BlogPreview() {
                     </Link>
                 </div>
 
-                <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                    {previewPosts.map((post, index) => {
+                <motion.div
+                    initial="hidden"
+                    whileInView="show"
+                    viewport={{ once: true, amount: 0.15 }}
+                    variants={staggerContainer}
+                    className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+                >
+                    {previewPosts.map((post) => {
                         const Icon = post.icon;
 
                         return (
-                            <article
+                            <motion.article
                                 key={post.id}
-                                className="group card-elevated animate-rise overflow-hidden"
-                                style={{ animationDelay: `${index * 70}ms` }}
+                                variants={fadeUp}
+                                whileHover={{ y: -8, rotate: -0.5 }}
+                                transition={{ type: "spring", stiffness: 220, damping: 20 }}
+                                className="group card-elevated overflow-hidden"
                             >
                                 <Link
                                     to={`/blogs/${post.id}`}
@@ -62,7 +83,7 @@ export default function BlogPreview() {
                                         <img
                                             src={post.image}
                                             alt={post.title}
-                                            className="h-52 w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                            className="h-52 w-full object-cover transition-transform duration-500 group-hover:scale-110"
                                         />
 
                                         <div className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl border border-brand-gold/20 bg-brand-navy/90 text-brand-gold backdrop-blur-sm">
@@ -106,10 +127,10 @@ export default function BlogPreview() {
                                         </div>
                                     </div>
                                 </Link>
-                            </article>
+                            </motion.article>
                         );
                     })}
-                </div>
+                </motion.div>
             </div>
         </section>
     );

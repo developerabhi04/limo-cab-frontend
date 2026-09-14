@@ -1,3 +1,5 @@
+import { motion } from "framer-motion";
+
 export default function SectionTitle({
   eyebrow,
   title,
@@ -8,12 +10,15 @@ export default function SectionTitle({
   const isDark = theme === "dark";
 
   return (
-    <div className={`${center ? "mx-auto text-center" : ""} max-w-2xl`}>
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.4 }}
+      transition={{ duration: 0.6, ease: "easeOut" }}
+      className={`${center ? "mx-auto text-center" : ""} max-w-2xl`}
+    >
       {eyebrow && (
-        <p
-          className={`mb-3 text-xs font-extrabold uppercase tracking-[0.2em] ${isDark ? "text-brand-gold" : "text-brand-gold"
-            }`}
-        >
+        <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.2em] text-brand-gold">
           {eyebrow}
         </p>
       )}
@@ -33,6 +38,6 @@ export default function SectionTitle({
           {description}
         </p>
       )}
-    </div>
+    </motion.div>
   );
 }

@@ -10,6 +10,8 @@ import {
   Users,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { motion, useMotionValue, useTransform, useScroll } from "framer-motion";
+import { useRef } from "react";
 import AnimatedCounter from "../components/AnimatedCounter";
 import Button from "../components/Button";
 import ReviewsSection from "../components/ReviewsSection";
@@ -57,7 +59,68 @@ const stats = [
   { value: 4.9, suffix: "★", label: "Average rating", isDecimal: true },
 ];
 
+const fadeUp = {
+  hidden: { opacity: 0, y: 30 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
+};
+
+const staggerContainer = {
+  hidden: {},
+  show: {
+    transition: { staggerChildren: 0.12 },
+  },
+};
+
+/* 3D floating hero image that tilts with the mouse */
+function HeroImage() {
+  const wrapperRef = useRef(null);
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const rotateX = useTransform(my, [-50, 50], [12, -12]);
+  const rotateY = useTransform(mx, [-50, 50], [-12, 12]);
+
+  const handleMove = (e) => {
+    const rect = wrapperRef.current.getBoundingClientRect();
+    mx.set(((e.clientX - rect.left) / rect.width) * 100 - 50);
+    my.set(((e.clientY - rect.top) / rect.height) * 100 - 50);
+  };
+
+  const reset = () => {
+    mx.set(0);
+    my.set(0);
+  };
+
+  return (
+    <div className="hidden lg:block" style={{ perspective: 1200 }}>
+      <motion.div
+        ref={wrapperRef}
+        onMouseMove={handleMove}
+        onMouseLeave={reset}
+        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+        initial={{ opacity: 0, x: 60 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+        className="ml-auto max-w-md rounded-[2rem] border border-white/20 bg-white/10 p-3 shadow-2xl shadow-black/40 backdrop-blur"
+      >
+        <img
+          src={cars[1].image}
+          alt="Premium Toyota Innova"
+          className="h-[430px] w-full rounded-[1.5rem] object-cover"
+          style={{ transform: "translateZ(30px)" }}
+        />
+      </motion.div>
+    </div>
+  );
+}
+
 export default function Home() {
+  const heroRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const blobY = useTransform(scrollYProgress, [0, 1], [0, 120]);
+
   return (
     <>
       <Seo
@@ -67,17 +130,36 @@ export default function Home() {
         path="/"
       />
 
-      <section className="relative overflow-hidden bg-hero-pattern bg-cover bg-center">
-        <div className="pointer-events-none absolute -left-20 top-10 h-72 w-72 rounded-full bg-brand-orange/30 blur-3xl animate-blob" />
-        <div className="pointer-events-none absolute right-0 top-1/3 h-96 w-96 rounded-full bg-orange-400/20 blur-3xl animate-blob-slow" />
+      <section
+        ref={heroRef}
+        className="relative overflow-hidden bg-hero-pattern bg-cover bg-center"
+      >
+        <motion.div
+          style={{ y: blobY }}
+          className="pointer-events-none absolute -left-20 top-10 h-72 w-72 rounded-full bg-brand-orange/30 blur-3xl"
+        />
+        <motion.div
+          style={{ y: blobY }}
+          className="pointer-events-none absolute right-0 top-1/3 h-96 w-96 rounded-full bg-orange-400/20 blur-3xl"
+        />
         <div className="pointer-events-none absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-white/10 blur-3xl animate-blob" />
 
         <div className="container-page relative z-10 grid min-h-[700px] items-center gap-10 py-14 sm:py-20 lg:min-h-[680px] lg:grid-cols-[1.05fr_.95fr] lg:gap-12">
-          <div className="max-w-2xl text-white animate-rise">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-orange-200 backdrop-blur-sm">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: "easeOut" }}
+            className="max-w-2xl text-white"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.15, duration: 0.5 }}
+              className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-orange-200 backdrop-blur-sm"
+            >
               <span className="h-2 w-2 animate-pulse rounded-full bg-brand-orange" />
               Premium cab service in Delhi NCR
-            </div>
+            </motion.div>
 
             <h1 className="max-w-2xl text-4xl font-extrabold leading-[1.12] sm:text-5xl md:text-6xl">
               Your journey,
@@ -114,17 +196,9 @@ export default function Home() {
                 Fair pricing
               </span>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="hidden lg:block">
-            <div className="ml-auto max-w-md rounded-[2rem] border border-white/20 bg-white/10 p-3 backdrop-blur transition-transform duration-500 hover:scale-[1.02] hover:rotate-1">
-              <img
-                src={cars[1].image}
-                alt="Premium Toyota Innova"
-                className="h-[430px] w-full rounded-[1.5rem] object-cover"
-              />
-            </div>
-          </div>
+          <HeroImage />
         </div>
 
         <div className="container-page relative z-20 -mb-32 sm:-mb-24 lg:-mb-20">
@@ -134,9 +208,15 @@ export default function Home() {
 
       <section className="section-space pt-48 sm:pt-40 lg:pt-36">
         <div className="container-page">
-          <div className="mb-12 grid grid-cols-2 gap-6 rounded-3xl bg-brand-navy p-6 text-white sm:grid-cols-4 sm:p-10">
+          <motion.div
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.3 }}
+            variants={staggerContainer}
+            className="mb-12 grid grid-cols-2 gap-6 rounded-3xl bg-brand-navy p-6 text-white sm:grid-cols-4 sm:p-10"
+          >
             {stats.map((stat) => (
-              <div key={stat.label} className="text-center">
+              <motion.div key={stat.label} variants={fadeUp} className="text-center">
                 <p className="text-3xl font-extrabold text-brand-orange sm:text-4xl">
                   {stat.isDecimal ? (
                     <>
@@ -150,9 +230,9 @@ export default function Home() {
                 <p className="mt-2 text-xs text-slate-300 sm:text-sm">
                   {stat.label}
                 </p>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
 
           <SectionTitle
             eyebrow="Why choose us"
@@ -160,7 +240,13 @@ export default function Home() {
             description="From a quick airport transfer to a long outstation journey, we make every ride easy to book and comfortable to complete."
           />
 
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <motion.div
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={staggerContainer}
+            className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
+          >
             {[
               {
                 icon: ShieldCheck,
@@ -186,19 +272,21 @@ export default function Home() {
               const Icon = item.icon;
 
               return (
-                <TiltCard key={item.title} className="p-6">
-                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-brand-orange transition-transform duration-300 group-hover:scale-110">
-                    <Icon size={24} />
-                  </div>
+                <motion.div key={item.title} variants={fadeUp}>
+                  <TiltCard className="group p-6">
+                    <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-brand-orange transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
+                      <Icon size={24} />
+                    </div>
 
-                  <h3 className="text-lg font-extrabold">{item.title}</h3>
-                  <p className="mt-3 text-sm leading-6 text-slate-500">
-                    {item.text}
-                  </p>
-                </TiltCard>
+                    <h3 className="text-lg font-extrabold">{item.title}</h3>
+                    <p className="mt-3 text-sm leading-6 text-slate-500">
+                      {item.text}
+                    </p>
+                  </TiltCard>
+                </motion.div>
               );
             })}
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -210,41 +298,54 @@ export default function Home() {
             description="Choose a service designed around your destination, schedule and travel requirements."
           />
 
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <motion.div
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={staggerContainer}
+            className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
+          >
             {services.map((service) => {
               const Icon = service.icon;
 
               return (
-                <TiltCard key={service.title} className="shadow-sm">
-                  <Link to="/services" className="block p-6">
-                    <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-orange to-orange-500 text-white shadow-lg shadow-orange-200 transition-transform duration-300 group-hover:rotate-6">
-                      <Icon size={27} />
-                    </div>
+                <motion.div key={service.title} variants={fadeUp}>
+                  <TiltCard className="group shadow-sm">
+                    <Link to="/services" className="block p-6">
+                      <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-orange to-orange-500 text-white shadow-lg shadow-orange-200 transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110">
+                        <Icon size={27} />
+                      </div>
 
-                    <h3 className="text-lg font-extrabold">{service.title}</h3>
+                      <h3 className="text-lg font-extrabold">{service.title}</h3>
 
-                    <p className="mt-3 text-sm leading-6 text-slate-500">
-                      {service.text}
-                    </p>
+                      <p className="mt-3 text-sm leading-6 text-slate-500">
+                        {service.text}
+                      </p>
 
-                    <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-brand-orange">
-                      Learn more
-                      <ArrowRight
-                        size={17}
-                        className="transition group-hover:translate-x-1"
-                      />
-                    </span>
-                  </Link>
-                </TiltCard>
+                      <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-brand-orange">
+                        Learn more
+                        <ArrowRight
+                          size={17}
+                          className="transition group-hover:translate-x-1"
+                        />
+                      </span>
+                    </Link>
+                  </TiltCard>
+                </motion.div>
               );
             })}
-          </div>
+          </motion.div>
         </div>
       </section>
 
       <section className="section-space">
         <div className="container-page grid items-center gap-12 lg:grid-cols-2">
-          <div>
+          <motion.div
+            initial={{ opacity: 0, x: -40 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.7, ease: "easeOut" }}
+          >
             <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.2em] text-brand-orange">
               Explore our fleet
             </p>
@@ -275,22 +376,31 @@ export default function Home() {
               View all vehicles
               <ArrowRight size={18} />
             </Button>
-          </div>
+          </motion.div>
 
-          <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2">
+          <motion.div
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={staggerContainer}
+            className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2"
+          >
             {cars.slice(0, 4).map((car) => (
-              <div
+              <motion.div
                 key={car.id}
-                className="group overflow-hidden rounded-2xl shadow-sm transition-transform duration-300 hover:-translate-y-2 hover:shadow-xl"
+                variants={fadeUp}
+                whileHover={{ scale: 1.04, rotate: -1 }}
+                transition={{ type: "spring", stiffness: 250, damping: 18 }}
+                className="group overflow-hidden rounded-2xl shadow-sm hover:shadow-xl"
               >
                 <img
                   src={car.image}
                   alt={car.name}
                   className="h-52 w-full object-cover transition-transform duration-500 group-hover:scale-110 min-[420px]:h-44 sm:h-56"
                 />
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -299,10 +409,19 @@ export default function Home() {
       <BlogPreview />
 
       <section className="relative overflow-hidden bg-brand-navy section-space text-white">
-        <div className="pointer-events-none absolute -right-10 top-0 h-64 w-64 rounded-full bg-brand-orange/20 blur-3xl animate-blob" />
+        <motion.div
+          animate={{ scale: [1, 1.15, 1] }}
+          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+          className="pointer-events-none absolute -right-10 top-0 h-64 w-64 rounded-full bg-brand-orange/20 blur-3xl"
+        />
 
         <div className="container-page relative z-10 grid items-center gap-8 lg:grid-cols-[1fr_auto]">
-          <div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ duration: 0.6 }}
+          >
             <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.2em] text-orange-300">
               Ready when you are
             </p>
@@ -315,12 +434,19 @@ export default function Home() {
               Schedule your ride in minutes and let our professional team take
               care of the rest.
             </p>
-          </div>
+          </motion.div>
 
-          <Button to="/booking" className="shadow-xl shadow-orange-500/30">
-            Start booking
-            <ArrowRight size={18} />
-          </Button>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+          >
+            <Button to="/booking" className="shadow-xl shadow-orange-500/30">
+              Start booking
+              <ArrowRight size={18} />
+            </Button>
+          </motion.div>
         </div>
       </section>
     </>

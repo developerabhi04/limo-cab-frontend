@@ -5,10 +5,21 @@ import {
     ShieldCheck,
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
+import { motion } from "framer-motion";
 import Button from "../components/Button";
 import PageHeader from "../components/PageHeader";
 import Seo from "../components/Seo";
 import { services } from "../data/services";
+
+const staggerContainer = {
+    hidden: {},
+    show: { transition: { staggerChildren: 0.1 } },
+};
+
+const fadeUp = {
+    hidden: { opacity: 0, y: 24 },
+    show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
+};
 
 export default function ServiceDetails() {
     const { serviceId } = useParams();
@@ -67,11 +78,21 @@ export default function ServiceDetails() {
                     </Link>
 
                     <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-                        <div>
+                        <motion.div
+                            initial={{ opacity: 0, x: -30 }}
+                            whileInView={{ opacity: 1, x: 0 }}
+                            viewport={{ once: true, amount: 0.2 }}
+                            transition={{ duration: 0.6, ease: "easeOut" }}
+                        >
                             <div className="rounded-3xl border border-brand-gold/15 bg-brand-navy p-7 text-white shadow-elevated sm:p-10">
-                                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-gold/10 text-brand-gold">
+                                <motion.div
+                                    initial={{ scale: 0.7, opacity: 0 }}
+                                    animate={{ scale: 1, opacity: 1 }}
+                                    transition={{ type: "spring", stiffness: 220, damping: 16 }}
+                                    className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-gold/10 text-brand-gold"
+                                >
                                     <Icon size={32} />
-                                </div>
+                                </motion.div>
 
                                 <p className="mt-8 text-xs font-extrabold uppercase tracking-[0.2em] text-brand-gold">
                                     Premium travel solution
@@ -96,11 +117,19 @@ export default function ServiceDetails() {
                                     Why choose this service?
                                 </h2>
 
-                                <div className="mt-5 grid gap-4 sm:grid-cols-3">
+                                <motion.div
+                                    initial="hidden"
+                                    whileInView="show"
+                                    viewport={{ once: true, amount: 0.2 }}
+                                    variants={staggerContainer}
+                                    className="mt-5 grid gap-4 sm:grid-cols-3"
+                                >
                                     {service.benefits.map((benefit) => (
-                                        <div
+                                        <motion.div
                                             key={benefit.title}
-                                            className="card-elevated p-5 transition-transform duration-300 hover:-translate-y-1"
+                                            variants={fadeUp}
+                                            whileHover={{ y: -4 }}
+                                            className="card-elevated p-5"
                                         >
                                             <CheckCircle2
                                                 size={21}
@@ -114,13 +143,19 @@ export default function ServiceDetails() {
                                             <p className="mt-2 text-sm leading-6 text-slate-500">
                                                 {benefit.text}
                                             </p>
-                                        </div>
+                                        </motion.div>
                                     ))}
-                                </div>
+                                </motion.div>
                             </div>
-                        </div>
+                        </motion.div>
 
-                        <aside className="h-fit">
+                        <motion.aside
+                            initial={{ opacity: 0, x: 30 }}
+                            whileInView={{ opacity: 1, x: 0 }}
+                            viewport={{ once: true, amount: 0.2 }}
+                            transition={{ duration: 0.6, ease: "easeOut" }}
+                            className="h-fit"
+                        >
                             <div className="card-elevated p-6 sm:p-7">
                                 <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-brand-gold">
                                     Ideal for
@@ -162,7 +197,7 @@ export default function ServiceDetails() {
                                     from the LimoCab team throughout your journey.
                                 </p>
                             </div>
-                        </aside>
+                        </motion.aside>
                     </div>
                 </div>
             </section>

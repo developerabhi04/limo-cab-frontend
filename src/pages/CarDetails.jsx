@@ -7,6 +7,7 @@ import {
   Users,
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
+import { motion } from "framer-motion";
 import Button from "../components/Button";
 import { cars } from "../data/cars";
 
@@ -42,18 +43,29 @@ export default function CarDetails() {
         </Link>
 
         <div className="grid items-start gap-10 lg:grid-cols-[1.1fr_.9fr]">
-          <div className="relative overflow-hidden rounded-3xl border border-brand-gold/15 bg-slate-100 shadow-[0_25px_60px_-20px_rgba(11,18,32,0.3)]">
+          <motion.div
+            initial={{ opacity: 0, x: -40 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            className="relative overflow-hidden rounded-3xl border border-brand-gold/15 bg-slate-100 shadow-[0_25px_60px_-20px_rgba(11,18,32,0.3)]"
+          >
             <span className="absolute left-5 top-5 z-10 rounded-full bg-brand-navy/90 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-brand-gold backdrop-blur-sm">
               {car.type}
             </span>
-            <img
+            <motion.img
+              whileHover={{ scale: 1.05 }}
+              transition={{ duration: 0.6 }}
               src={car.image}
               alt={car.name}
               className="h-[360px] w-full object-cover sm:h-[520px]"
             />
-          </div>
+          </motion.div>
 
-          <div>
+          <motion.div
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6, ease: "easeOut", delay: 0.1 }}
+          >
             <span className="badge-gold">{car.category}</span>
 
             <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-brand-navy">
@@ -63,21 +75,21 @@ export default function CarDetails() {
             <p className="mt-4 leading-7 text-slate-500">{car.description}</p>
 
             <div className="mt-7 grid grid-cols-2 gap-3">
-              <div className="stat-tile">
+              <motion.div whileHover={{ y: -4 }} className="stat-tile">
                 <Users className="mb-3 text-brand-gold" size={22} />
                 <p className="text-xs text-slate-500">Passenger capacity</p>
                 <p className="mt-1 font-extrabold text-brand-navy">
                   {car.seats} seats
                 </p>
-              </div>
+              </motion.div>
 
-              <div className="stat-tile">
+              <motion.div whileHover={{ y: -4 }} className="stat-tile">
                 <BriefcaseBusiness className="mb-3 text-brand-gold" size={22} />
                 <p className="text-xs text-slate-500">Luggage capacity</p>
                 <p className="mt-1 font-extrabold text-brand-navy">
                   {car.bags} bags
                 </p>
-              </div>
+              </motion.div>
             </div>
 
             <div className="card-elevated mt-7 p-5">
@@ -132,9 +144,10 @@ export default function CarDetails() {
                 support throughout your journey.
               </p>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>
   );
+
 }

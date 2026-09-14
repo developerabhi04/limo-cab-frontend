@@ -1,11 +1,18 @@
-import {
-    ArrowRight,
-    CalendarDays,
-    Clock3,
-} from "lucide-react";
+import { ArrowRight, CalendarDays, Clock3 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import PageHeader from "../components/PageHeader";
 import { blogs } from "../data/blogs";
+
+const staggerContainer = {
+    hidden: {},
+    show: { transition: { staggerChildren: 0.1 } },
+};
+
+const fadeUp = {
+    hidden: { opacity: 0, y: 30 },
+    show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: "easeOut" } },
+};
 
 export default function Blogs() {
     return (
@@ -21,7 +28,13 @@ export default function Blogs() {
                 <div className="pointer-events-none absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-brand-navy/5 blur-3xl animate-blob" />
 
                 <div className="container-page relative z-10">
-                    <div className="mx-auto max-w-2xl text-center">
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.4 }}
+                        transition={{ duration: 0.6 }}
+                        className="mx-auto max-w-2xl text-center"
+                    >
                         <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.2em] text-brand-gold">
                             Plan better journeys
                         </p>
@@ -34,17 +47,25 @@ export default function Blogs() {
                             Explore practical advice for booking a cab, choosing a suitable
                             vehicle and preparing for comfortable travel.
                         </p>
-                    </div>
+                    </motion.div>
 
-                    <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                        {blogs.map((blog, index) => {
+                    <motion.div
+                        initial="hidden"
+                        whileInView="show"
+                        viewport={{ once: true, amount: 0.1 }}
+                        variants={staggerContainer}
+                        className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+                    >
+                        {blogs.map((blog) => {
                             const Icon = blog.icon;
 
                             return (
-                                <article
+                                <motion.article
                                     key={blog.id}
-                                    className="group card-elevated animate-rise overflow-hidden"
-                                    style={{ animationDelay: `${index * 60}ms` }}
+                                    variants={fadeUp}
+                                    whileHover={{ y: -8 }}
+                                    transition={{ type: "spring", stiffness: 220, damping: 20 }}
+                                    className="group card-elevated overflow-hidden"
                                 >
                                     <Link
                                         to={`/blogs/${blog.id}`}
@@ -99,10 +120,10 @@ export default function Blogs() {
                                             </div>
                                         </div>
                                     </Link>
-                                </article>
+                                </motion.article>
                             );
                         })}
-                    </div>
+                    </motion.div>
                 </div>
             </section>
         </>

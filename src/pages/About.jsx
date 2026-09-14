@@ -1,4 +1,5 @@
 import { Award, CheckCircle2, HeartHandshake, ShieldCheck, Target } from "lucide-react";
+import { motion } from "framer-motion";
 import Button from "../components/Button";
 import PageHeader from "../components/PageHeader";
 import SectionTitle from "../components/SectionTitle";
@@ -27,6 +28,16 @@ const highlights = [
   { value: "4.9★", label: "Average rating" },
 ];
 
+const fadeUp = {
+  hidden: { opacity: 0, y: 30 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
+};
+
+const staggerContainer = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.12 } },
+};
+
 export default function About() {
   return (
     <>
@@ -38,16 +49,30 @@ export default function About() {
 
       <section className="section-space">
         <div className="container-page grid items-center gap-12 lg:grid-cols-2">
-          <div className="relative">
+          <motion.div
+            initial={{ opacity: 0, x: -40 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.7, ease: "easeOut" }}
+            className="relative"
+          >
             <div className="overflow-hidden rounded-3xl border border-brand-gold/15 shadow-elevated">
-              <img
+              <motion.img
+                whileHover={{ scale: 1.05 }}
+                transition={{ duration: 0.6 }}
                 src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1200&q=85"
                 alt="Limo Cab vehicle"
                 className="h-[460px] w-full object-cover"
               />
             </div>
 
-            <div className="absolute -bottom-6 left-6 right-6 flex items-center justify-between rounded-2xl border border-brand-gold/15 bg-white p-4 shadow-elevated sm:left-10 sm:right-10">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.5 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+              className="absolute -bottom-6 left-6 right-6 flex items-center justify-between rounded-2xl border border-brand-gold/15 bg-white p-4 shadow-elevated sm:left-10 sm:right-10"
+            >
               {highlights.map((item, index) => (
                 <div
                   key={item.label}
@@ -62,10 +87,16 @@ export default function About() {
                   </p>
                 </div>
               ))}
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
 
-          <div className="lg:pt-6">
+          <motion.div
+            initial={{ opacity: 0, x: 40 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.7, ease: "easeOut" }}
+            className="lg:pt-6"
+          >
             <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.2em] text-brand-gold">
               About our company
             </p>
@@ -104,7 +135,7 @@ export default function About() {
             <Button to="/booking" className="mt-8">
               Plan your journey
             </Button>
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -116,14 +147,23 @@ export default function About() {
             description="Our service is designed around the needs of modern passengers and businesses."
           />
 
-          <div className="mt-12 grid gap-5 md:grid-cols-3">
+          <motion.div
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={staggerContainer}
+            className="mt-12 grid gap-5 md:grid-cols-3"
+          >
             {values.map((item) => {
               const Icon = item.icon;
 
               return (
-                <div
+                <motion.div
                   key={item.title}
-                  className="card-elevated group p-7 hover:-translate-y-1"
+                  variants={fadeUp}
+                  whileHover={{ y: -6 }}
+                  transition={{ type: "spring", stiffness: 260, damping: 20 }}
+                  className="card-elevated group p-7"
                 >
                   <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-navy text-brand-gold transition-transform duration-300 group-hover:rotate-6">
                     <Icon size={26} />
@@ -132,12 +172,18 @@ export default function About() {
                     {item.title}
                   </h3>
                   <p className="mt-3 leading-7 text-slate-500">{item.text}</p>
-                </div>
+                </motion.div>
               );
             })}
-          </div>
+          </motion.div>
 
-          <div className="mt-10 flex items-center gap-4 rounded-2xl border border-brand-gold/15 bg-white p-5 sm:p-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ duration: 0.6 }}
+            className="mt-10 flex items-center gap-4 rounded-2xl border border-brand-gold/15 bg-white p-5 sm:p-6"
+          >
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-gold/10 text-brand-gold">
               <ShieldCheck size={24} />
             </div>
@@ -145,7 +191,7 @@ export default function About() {
               Every Limo Cab driver is background-verified and trained, so
               every ride comes with the same standard of safety and comfort.
             </p>
-          </div>
+          </motion.div>
         </div>
       </section>
     </>

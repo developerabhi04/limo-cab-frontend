@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowRight,
   CalendarDays,
@@ -37,9 +38,14 @@ function FieldError({ message }) {
   if (!message) return null;
 
   return (
-    <p className="mt-1 text-xs font-medium text-red-500" role="alert">
+    <motion.p
+      initial={{ opacity: 0, y: -4 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="mt-1 text-xs font-medium text-red-500"
+      role="alert"
+    >
       {message}
-    </p>
+    </motion.p>
   );
 }
 
@@ -151,8 +157,17 @@ export default function SearchBox() {
     navigate(`/fleet?${params.toString()}`);
   };
 
+  const inputClass = (hasError) =>
+    `w-full rounded-xl border bg-slate-50 py-3 pl-11 pr-3 text-sm font-medium text-brand-navy outline-none transition-all duration-200 placeholder:text-slate-400 focus:border-brand-gold focus:bg-white focus:ring-2 focus:ring-brand-gold/20 ${hasError ? "border-red-400" : "border-slate-200"
+    }`;
+
   return (
-    <div className="relative z-20">
+    <motion.div
+      initial={{ opacity: 0, y: 40 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7, ease: "easeOut", delay: 0.2 }}
+      className="relative z-20"
+    >
       <div className="overflow-hidden rounded-[1.75rem] border border-brand-gold/20 bg-white/95 shadow-[0_25px_60px_-15px_rgba(11,18,32,0.35)] backdrop-blur-xl">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gold-gradient" />
 
@@ -175,7 +190,11 @@ export default function SearchBox() {
                   <Icon size={17} className={active ? "text-brand-gold" : ""} />
                   {tab.label}
                   {active && (
-                    <span className="absolute inset-x-3 -bottom-px h-[2px] bg-gold-gradient" />
+                    <motion.span
+                      layoutId="searchbox-tab-underline"
+                      transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                      className="absolute inset-x-3 -bottom-px h-[2px] bg-gold-gradient"
+                    />
                   )}
                 </button>
               );
@@ -254,14 +273,15 @@ export default function SearchBox() {
                       ? "Airport or hotel"
                       : "Pickup location"
                   }
-                  className={`w-full rounded-xl border bg-slate-50 py-3 pl-11 pr-3 text-sm font-medium text-brand-navy outline-none transition-all duration-200 placeholder:text-slate-400 focus:border-brand-gold focus:bg-white focus:ring-2 focus:ring-brand-gold/20 ${errors.pickup ? "border-red-400" : "border-slate-200"
-                    }`}
+                  className={inputClass(errors.pickup)}
                   aria-invalid={Boolean(errors.pickup)}
                   aria-describedby={errors.pickup ? "pickup-error" : undefined}
                 />
               </div>
 
-              <FieldError message={errors.pickup} />
+              <AnimatePresence>
+                <FieldError message={errors.pickup} />
+              </AnimatePresence>
             </div>
 
             <div className="lg:col-span-3">
@@ -285,14 +305,15 @@ export default function SearchBox() {
                       ? "Airport terminal or destination"
                       : "Drop location"
                   }
-                  className={`w-full rounded-xl border bg-slate-50 py-3 pl-11 pr-3 text-sm font-medium text-brand-navy outline-none transition-all duration-200 placeholder:text-slate-400 focus:border-brand-gold focus:bg-white focus:ring-2 focus:ring-brand-gold/20 ${errors.drop ? "border-red-400" : "border-slate-200"
-                    }`}
+                  className={inputClass(errors.drop)}
                   aria-invalid={Boolean(errors.drop)}
                   aria-describedby={errors.drop ? "drop-error" : undefined}
                 />
               </div>
 
-              <FieldError message={errors.drop} />
+              <AnimatePresence>
+                <FieldError message={errors.drop} />
+              </AnimatePresence>
             </div>
 
             <div className="lg:col-span-2">
@@ -313,14 +334,15 @@ export default function SearchBox() {
                   value={form.date}
                   onChange={updateField}
                   min={new Date().toISOString().split("T")[0]}
-                  className={`w-full rounded-xl border bg-slate-50 py-3 pl-11 pr-3 text-sm font-medium text-brand-navy outline-none transition-all duration-200 focus:border-brand-gold focus:bg-white focus:ring-2 focus:ring-brand-gold/20 ${errors.date ? "border-red-400" : "border-slate-200"
-                    }`}
+                  className={inputClass(errors.date)}
                   aria-invalid={Boolean(errors.date)}
                   aria-describedby={errors.date ? "date-error" : undefined}
                 />
               </div>
 
-              <FieldError message={errors.date} />
+              <AnimatePresence>
+                <FieldError message={errors.date} />
+              </AnimatePresence>
             </div>
 
             <div className="lg:col-span-2">
@@ -340,14 +362,15 @@ export default function SearchBox() {
                   type="time"
                   value={form.time}
                   onChange={updateField}
-                  className={`w-full rounded-xl border bg-slate-50 py-3 pl-11 pr-3 text-sm font-medium text-brand-navy outline-none transition-all duration-200 focus:border-brand-gold focus:bg-white focus:ring-2 focus:ring-brand-gold/20 ${errors.time ? "border-red-400" : "border-slate-200"
-                    }`}
+                  className={inputClass(errors.time)}
                   aria-invalid={Boolean(errors.time)}
                   aria-describedby={errors.time ? "time-error" : undefined}
                 />
               </div>
 
-              <FieldError message={errors.time} />
+              <AnimatePresence>
+                <FieldError message={errors.time} />
+              </AnimatePresence>
             </div>
 
             <div className="lg:col-span-2">
@@ -387,137 +410,152 @@ export default function SearchBox() {
                 aria-expanded={showAdvanced}
               >
                 {showAdvanced ? "Hide" : "Show"} advanced options
-                <ArrowRight
-                  size={17}
-                  className={`transition-transform duration-300 ${showAdvanced ? "rotate-90" : "group-hover:translate-x-1"
-                    }`}
-                />
+                <motion.span
+                  animate={{ rotate: showAdvanced ? 90 : 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="inline-flex group-hover:translate-x-1"
+                >
+                  <ArrowRight size={17} />
+                </motion.span>
               </button>
             </div>
 
-            {showAdvanced && (
-              <>
-                {isRoundTrip && (
-                  <>
-                    <div className="lg:col-span-3">
-                      <FieldLabel htmlFor="returnDate" required>
-                        Return date
-                      </FieldLabel>
+            <AnimatePresence>
+              {showAdvanced && (
+                <motion.div
+                  key="advanced"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.4, ease: "easeInOut" }}
+                  className="grid gap-4 overflow-hidden md:col-span-2 md:grid-cols-2 lg:col-span-12 lg:grid-cols-12"
+                >
+                  {isRoundTrip && (
+                    <>
+                      <div className="lg:col-span-3">
+                        <FieldLabel htmlFor="returnDate" required>
+                          Return date
+                        </FieldLabel>
 
-                      <div className="relative">
-                        <CalendarDays
-                          size={18}
-                          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-gold"
-                        />
+                        <div className="relative">
+                          <CalendarDays
+                            size={18}
+                            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-gold"
+                          />
 
-                        <input
-                          id="returnDate"
-                          name="returnDate"
-                          type="date"
-                          value={form.returnDate}
-                          onChange={updateField}
-                          min={form.date || new Date().toISOString().split("T")[0]}
-                          className={`w-full rounded-xl border bg-slate-50 py-3 pl-11 pr-3 text-sm font-medium text-brand-navy outline-none transition-all duration-200 focus:border-brand-gold focus:bg-white focus:ring-2 focus:ring-brand-gold/20 ${errors.returnDate ? "border-red-400" : "border-slate-200"
-                            }`}
-                          aria-invalid={Boolean(errors.returnDate)}
-                        />
+                          <input
+                            id="returnDate"
+                            name="returnDate"
+                            type="date"
+                            value={form.returnDate}
+                            onChange={updateField}
+                            min={
+                              form.date || new Date().toISOString().split("T")[0]
+                            }
+                            className={inputClass(errors.returnDate)}
+                            aria-invalid={Boolean(errors.returnDate)}
+                          />
+                        </div>
+
+                        <FieldError message={errors.returnDate} />
                       </div>
 
-                      <FieldError message={errors.returnDate} />
-                    </div>
+                      <div className="lg:col-span-3">
+                        <FieldLabel htmlFor="returnTime" required>
+                          Return time
+                        </FieldLabel>
 
-                    <div className="lg:col-span-3">
-                      <FieldLabel htmlFor="returnTime" required>
-                        Return time
-                      </FieldLabel>
+                        <div className="relative">
+                          <Clock3
+                            size={18}
+                            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-gold"
+                          />
 
-                      <div className="relative">
-                        <Clock3
-                          size={18}
-                          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-gold"
-                        />
+                          <input
+                            id="returnTime"
+                            name="returnTime"
+                            type="time"
+                            value={form.returnTime}
+                            onChange={updateField}
+                            className={inputClass(errors.returnTime)}
+                            aria-invalid={Boolean(errors.returnTime)}
+                          />
+                        </div>
 
-                        <input
-                          id="returnTime"
-                          name="returnTime"
-                          type="time"
-                          value={form.returnTime}
-                          onChange={updateField}
-                          className={`w-full rounded-xl border bg-slate-50 py-3 pl-11 pr-3 text-sm font-medium text-brand-navy outline-none transition-all duration-200 focus:border-brand-gold focus:bg-white focus:ring-2 focus:ring-brand-gold/20 ${errors.returnTime ? "border-red-400" : "border-slate-200"
-                            }`}
-                          aria-invalid={Boolean(errors.returnTime)}
-                        />
+                        <FieldError message={errors.returnTime} />
                       </div>
+                    </>
+                  )}
 
-                      <FieldError message={errors.returnTime} />
+                  <div className="lg:col-span-3">
+                    <FieldLabel htmlFor="luggage">Luggage</FieldLabel>
+
+                    <div className="relative">
+                      <Luggage
+                        size={18}
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-gold"
+                      />
+
+                      <select
+                        id="luggage"
+                        name="luggage"
+                        value={form.luggage}
+                        onChange={updateField}
+                        className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-3 text-sm font-medium text-brand-navy outline-none transition-all duration-200 focus:border-brand-gold focus:bg-white focus:ring-2 focus:ring-brand-gold/20"
+                      >
+                        <option value="0">No luggage</option>
+                        <option value="1">1 bag</option>
+                        <option value="2">2 bags</option>
+                        <option value="3">3 bags</option>
+                        <option value="4">4+ bags</option>
+                      </select>
                     </div>
-                  </>
-                )}
-
-                <div className="lg:col-span-3">
-                  <FieldLabel htmlFor="luggage">Luggage</FieldLabel>
-
-                  <div className="relative">
-                    <Luggage
-                      size={18}
-                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-gold"
-                    />
-
-                    <select
-                      id="luggage"
-                      name="luggage"
-                      value={form.luggage}
-                      onChange={updateField}
-                      className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-3 text-sm font-medium text-brand-navy outline-none transition-all duration-200 focus:border-brand-gold focus:bg-white focus:ring-2 focus:ring-brand-gold/20"
-                    >
-                      <option value="0">No luggage</option>
-                      <option value="1">1 bag</option>
-                      <option value="2">2 bags</option>
-                      <option value="3">3 bags</option>
-                      <option value="4">4+ bags</option>
-                    </select>
                   </div>
-                </div>
 
-                <div className="lg:col-span-3">
-                  <FieldLabel htmlFor="vehicle">Vehicle preference</FieldLabel>
+                  <div className="lg:col-span-3">
+                    <FieldLabel htmlFor="vehicle">Vehicle preference</FieldLabel>
 
-                  <div className="relative">
-                    <CarFront
-                      size={18}
-                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-gold"
-                    />
+                    <div className="relative">
+                      <CarFront
+                        size={18}
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-gold"
+                      />
 
-                    <select
-                      id="vehicle"
-                      name="vehicle"
-                      value={form.vehicle}
-                      onChange={updateField}
-                      className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-3 text-sm font-medium text-brand-navy outline-none transition-all duration-200 focus:border-brand-gold focus:bg-white focus:ring-2 focus:ring-brand-gold/20"
-                    >
-                      <option value="any">Any vehicle</option>
-                      <option value="sedan">Sedan</option>
-                      <option value="suv">SUV</option>
-                      <option value="luxury">Luxury car</option>
-                      <option value="traveller">Traveller</option>
-                    </select>
+                      <select
+                        id="vehicle"
+                        name="vehicle"
+                        value={form.vehicle}
+                        onChange={updateField}
+                        className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-3 text-sm font-medium text-brand-navy outline-none transition-all duration-200 focus:border-brand-gold focus:bg-white focus:ring-2 focus:ring-brand-gold/20"
+                      >
+                        <option value="any">Any vehicle</option>
+                        <option value="sedan">Sedan</option>
+                        <option value="suv">SUV</option>
+                        <option value="luxury">Luxury car</option>
+                        <option value="traveller">Traveller</option>
+                      </select>
+                    </div>
                   </div>
-                </div>
-              </>
-            )}
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <div className="md:col-span-2 lg:col-span-12">
-              <button
+              <motion.button
+                whileHover={{ scale: 1.02, y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ type: "spring", stiffness: 300, damping: 18 }}
                 type="submit"
-                className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gold-gradient py-4 text-base font-extrabold text-brand-navy shadow-gold transition-transform duration-300 hover:-translate-y-0.5 hover:shadow-xl sm:w-auto sm:min-w-[220px]"
+                className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gold-gradient py-4 text-base font-extrabold text-brand-navy shadow-gold sm:w-auto sm:min-w-[220px]"
               >
+                <span className="absolute inset-0 -translate-x-full bg-white/25 transition-transform duration-500 group-hover:translate-x-0" />
                 <Search size={19} />
                 Find available cabs
-              </button>
+              </motion.button>
             </div>
           </div>
         </form>
       </div>
-    </div>
+    </motion.div>
   );
 }

@@ -7,6 +7,7 @@ import {
     ShieldCheck,
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
+import { motion } from "framer-motion";
 import Button from "../components/Button";
 import Seo from "../components/Seo";
 import { blogs } from "../data/blogs";
@@ -52,8 +53,16 @@ export default function BlogDetails() {
             />
 
             <section className="relative overflow-hidden bg-brand-navy py-16 text-white sm:py-20">
-                <div className="pointer-events-none absolute -left-16 top-0 h-72 w-72 rounded-full bg-brand-gold/10 blur-3xl animate-blob" />
-                <div className="pointer-events-none absolute -right-16 bottom-0 h-72 w-72 rounded-full bg-brand-gold/10 blur-3xl animate-blob-slow" />
+                <motion.div
+                    animate={{ y: [0, 20, 0], x: [0, 10, 0] }}
+                    transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+                    className="pointer-events-none absolute -left-16 top-0 h-72 w-72 rounded-full bg-brand-gold/10 blur-3xl"
+                />
+                <motion.div
+                    animate={{ y: [0, -20, 0], x: [0, -10, 0] }}
+                    transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+                    className="pointer-events-none absolute -right-16 bottom-0 h-72 w-72 rounded-full bg-brand-gold/10 blur-3xl"
+                />
 
                 <div className="container-page relative z-10">
                     <Link
@@ -64,7 +73,12 @@ export default function BlogDetails() {
                         Back to all articles
                     </Link>
 
-                    <div className="mt-10 max-w-4xl">
+                    <motion.div
+                        initial={{ opacity: 0, y: 24 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.6, ease: "easeOut" }}
+                        className="mt-10 max-w-4xl"
+                    >
                         <div className="inline-flex items-center gap-2 rounded-full border border-brand-gold/25 bg-white/5 px-4 py-2 text-xs font-extrabold uppercase tracking-[0.16em] text-brand-gold">
                             <Icon size={15} />
                             {blog.category}
@@ -89,14 +103,19 @@ export default function BlogDetails() {
                                 {blog.readTime}
                             </span>
                         </div>
-                    </div>
+                    </motion.div>
                 </div>
             </section>
 
             <main className="section-space">
                 <div className="container-page">
                     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
-                        <article>
+                        <motion.article
+                            initial={{ opacity: 0, y: 30 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true, amount: 0.15 }}
+                            transition={{ duration: 0.6, ease: "easeOut" }}
+                        >
                             <img
                                 src={blog.image}
                                 alt={blog.title}
@@ -125,9 +144,15 @@ export default function BlogDetails() {
                                     </section>
                                 ))}
                             </div>
-                        </article>
+                        </motion.article>
 
-                        <aside className="h-fit lg:sticky lg:top-28">
+                        <motion.aside
+                            initial={{ opacity: 0, x: 30 }}
+                            whileInView={{ opacity: 1, x: 0 }}
+                            viewport={{ once: true, amount: 0.2 }}
+                            transition={{ duration: 0.6, ease: "easeOut" }}
+                            className="h-fit lg:sticky lg:top-28"
+                        >
                             <div className="card-elevated p-6">
                                 <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-gold">
                                     Quick checklist
@@ -169,7 +194,7 @@ export default function BlogDetails() {
                                     the LimoCab team can help you choose a suitable option.
                                 </p>
                             </div>
-                        </aside>
+                        </motion.aside>
                     </div>
                 </div>
             </main>
