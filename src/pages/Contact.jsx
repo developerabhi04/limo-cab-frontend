@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import PageHeader from "../components/PageHeader";
+import { createContactMessage } from "../services/contactService";
 
 const initialForm = {
   name: "",
@@ -99,15 +100,28 @@ export default function Contact() {
     }
 
     setIsSubmitting(true);
-
-    // Temporary frontend-only submission.
-    // Replace this later with a Django API POST request.
-    await new Promise((resolve) => setTimeout(resolve, 800));
-
-    setIsSubmitting(false);
-    setSubmitted(true);
-    setForm(initialForm);
     setErrors({});
+
+    const contactData = {
+      name: form.name.trim(),
+      phone: form.phone.trim(),
+      email: form.email.trim(),
+      subject: form.subject.trim(),
+      message: form.message.trim(),
+    };
+
+    try {
+      await createContactMessage(contactData);
+
+      setSubmitted(true);
+      setForm(initialForm);
+    } catch (error) {
+      setErrors({
+        form: error.message || "Message could not be sent. Please try again.",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -298,6 +312,19 @@ export default function Contact() {
                         to you.
                       </p>
                     </div>
+
+                    {errors.form && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700"
+                        role="alert"
+                      >
+                        {errors.form}
+                      </motion.div>
+                    )}
+
+
 
                     <form onSubmit={handleSubmit} className="mt-8 space-y-5">
                       <div className="grid gap-5 sm:grid-cols-2">

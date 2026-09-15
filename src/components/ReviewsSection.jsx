@@ -1,33 +1,18 @@
-import { MessageSquareText, Send, Star, UserRound } from "lucide-react";
-import { useEffect, useState } from "react";
+import {
+  MessageSquareText,
+  Send,
+  Star,
+  UserRound,
+} from "lucide-react";
+
+import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
-const defaultReviews = [
-  {
-    id: 1,
-    name: "Nageshwar Singh",
-    rating: 5,
-    comment:
-      "Amazing experience. The driver was punctual, professional and very polite. I will definitely use Limo Cab again.",
-    date: "Recent customer",
-  },
-  {
-    id: 2,
-    name: "Priya Sharma",
-    rating: 5,
-    comment:
-      "The airport pickup was smooth and comfortable. The car was clean and arrived before time.",
-    date: "Recent customer",
-  },
-  {
-    id: 3,
-    name: "Rahul Mehta",
-    rating: 4,
-    comment:
-      "Good service and transparent pricing. The booking process was simple and convenient.",
-    date: "Recent customer",
-  },
-];
+import {
+  createReview,
+  getReviews,
+} from "../services/reviewService";
+
 
 function RatingStars({ rating, interactive = false, value, onChange }) {
   if (interactive) {
@@ -100,7 +85,7 @@ function RatingStars({ rating, interactive = false, value, onChange }) {
           size={17}
           aria-hidden="true"
           className={
-            rating >= star
+            Number(rating) >= star
               ? "fill-brand-gold text-brand-gold"
               : "text-slate-300"
           }
@@ -110,35 +95,77 @@ function RatingStars({ rating, interactive = false, value, onChange }) {
   );
 }
 
+
+function formatReviewDate(createdAt) {
+  if (!createdAt) {
+    return "Recent customer";
+  }
+
+  const date = new Date(createdAt);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Recent customer";
+  }
+
+  return date.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+
 export default function ReviewsSection() {
-  const [reviews, setReviews] = useState(defaultReviews);
+  const [reviews, setReviews] = useState([]);
   const [form, setForm] = useState({
     name: "",
     rating: 0,
     comment: "",
   });
+
   const [message, setMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+
+  async function loadReviews() {
+    setIsLoading(true);
+
+    try {
+      const data = await getReviews();
+
+      setReviews(Array.isArray(data) ? data : []);
+    } catch (error) {
+      setReviews([]);
+
+      setMessage(
+        error.message ||
+        "Reviews could not be loaded. Please refresh the page."
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
 
   useEffect(() => {
-    const savedReviews = localStorage.getItem("limoCabReviews");
-
-    if (savedReviews) {
-      try {
-        setReviews(JSON.parse(savedReviews));
-      } catch {
-        localStorage.removeItem("limoCabReviews");
-      }
-    }
+    loadReviews();
   }, []);
 
+
   const updateField = (event) => {
+    const { name, value } = event.target;
+
     setForm((currentForm) => ({
       ...currentForm,
-      [event.target.name]: event.target.value,
+      [name]: value,
     }));
+
+    setMessage("");
   };
 
-  const submitReview = (event) => {
+
+  const submitReview = async (event) => {
     event.preventDefault();
 
     if (!form.name.trim() || !form.comment.trim() || !form.rating) {
@@ -146,35 +173,59 @@ export default function ReviewsSection() {
       return;
     }
 
-    const newReview = {
-      id: Date.now(),
+    const reviewData = {
       name: form.name.trim(),
       rating: Number(form.rating),
       comment: form.comment.trim(),
-      date: "Just now",
     };
 
-    const updatedReviews = [newReview, ...reviews];
+    try {
+      setIsSubmitting(true);
+      setMessage("");
 
-    setReviews(updatedReviews);
-    localStorage.setItem("limoCabReviews", JSON.stringify(updatedReviews));
+      const savedReview = await createReview(reviewData);
 
-    setForm({
-      name: "",
-      rating: 0,
-      comment: "",
-    });
+      const reviewForUi = {
+        ...savedReview,
+        date: formatReviewDate(savedReview.createdAt),
+      };
 
-    setMessage("Thank you! Your review has been added.");
+      setReviews((currentReviews) => [
+        reviewForUi,
+        ...currentReviews,
+      ]);
+
+      setForm({
+        name: "",
+        rating: 0,
+        comment: "",
+      });
+
+      setMessage("Thank you! Your review has been added.");
+    } catch (error) {
+      setMessage(
+        error.message ||
+        "Your review could not be submitted. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const averageRating =
-    reviews.length > 0
-      ? (
-        reviews.reduce((total, review) => total + review.rating, 0) /
-        reviews.length
-      ).toFixed(1)
-      : "0.0";
+
+  const averageRating = useMemo(() => {
+    if (reviews.length === 0) {
+      return "0.0";
+    }
+
+    const total = reviews.reduce(
+      (sum, review) => sum + Number(review.rating || 0),
+      0
+    );
+
+    return (total / reviews.length).toFixed(1);
+  }, [reviews]);
+
 
   return (
     <section className="section-space relative overflow-hidden bg-slate-50">
@@ -209,6 +260,7 @@ export default function ReviewsSection() {
                 <p className="text-3xl font-extrabold text-brand-gold">
                   {averageRating}
                 </p>
+
                 <RatingStars rating={Number(averageRating)} />
               </div>
 
@@ -217,50 +269,86 @@ export default function ReviewsSection() {
                   {reviews.length} customer{" "}
                   {reviews.length === 1 ? "review" : "reviews"}
                 </p>
+
                 <p className="mt-1 text-xs text-slate-300">
                   Based on passenger experiences
                 </p>
               </div>
             </motion.div>
 
-            <div className="space-y-4">
-              <AnimatePresence initial={false}>
-                {reviews.map((review, index) => (
-                  <motion.article
-                    key={review.id}
-                    initial={{ opacity: 0, y: 24 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.4, delay: index * 0.05 }}
-                    whileHover={{ y: -4 }}
-                    className="card-elevated p-5 sm:p-6"
+            {isLoading && (
+              <div className="space-y-4">
+                {[1, 2, 3].map((item) => (
+                  <div
+                    key={item}
+                    className="animate-pulse rounded-2xl border border-slate-100 bg-white p-6 shadow-soft"
                   >
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-gold/10 text-brand-gold">
-                          <UserRound size={21} />
+                    <div className="h-5 w-40 rounded bg-slate-200" />
+                    <div className="mt-4 h-4 w-full rounded bg-slate-200" />
+                    <div className="mt-2 h-4 w-4/5 rounded bg-slate-200" />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {!isLoading && reviews.length === 0 && (
+              <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+                <MessageSquareText
+                  size={30}
+                  className="mx-auto text-slate-400"
+                />
+
+                <p className="mt-4 font-bold text-slate-700">
+                  No reviews yet
+                </p>
+
+                <p className="mt-2 text-sm text-slate-500">
+                  Be the first customer to share your LimoCab experience.
+                </p>
+              </div>
+            )}
+
+            {!isLoading && reviews.length > 0 && (
+              <div className="space-y-4">
+                <AnimatePresence initial={false}>
+                  {reviews.map((review, index) => (
+                    <motion.article
+                      key={review.id}
+                      initial={{ opacity: 0, y: 24 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.95 }}
+                      transition={{ duration: 0.4, delay: index * 0.05 }}
+                      whileHover={{ y: -4 }}
+                      className="card-elevated p-5 sm:p-6"
+                    >
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-gold/10 text-brand-gold">
+                            <UserRound size={21} />
+                          </div>
+
+                          <div>
+                            <h3 className="font-extrabold text-brand-navy">
+                              {review.name}
+                            </h3>
+
+                            <p className="text-xs text-slate-400">
+                              {formatReviewDate(review.createdAt)}
+                            </p>
+                          </div>
                         </div>
 
-                        <div>
-                          <h3 className="font-extrabold text-brand-navy">
-                            {review.name}
-                          </h3>
-                          <p className="text-xs text-slate-400">
-                            {review.date}
-                          </p>
-                        </div>
+                        <RatingStars rating={review.rating} />
                       </div>
 
-                      <RatingStars rating={review.rating} />
-                    </div>
-
-                    <p className="mt-5 leading-7 text-slate-600">
-                      &ldquo;{review.comment}&rdquo;
-                    </p>
-                  </motion.article>
-                ))}
-              </AnimatePresence>
-            </div>
+                      <p className="mt-5 leading-7 text-slate-600">
+                        &ldquo;{review.comment}&rdquo;
+                      </p>
+                    </motion.article>
+                  ))}
+                </AnimatePresence>
+              </div>
+            )}
           </div>
 
           <motion.div
@@ -279,6 +367,7 @@ export default function ReviewsSection() {
                 <h2 className="text-xl font-extrabold text-brand-navy">
                   Share your experience
                 </h2>
+
                 <p className="mt-1 text-sm text-slate-500">
                   Tell other customers about your ride.
                 </p>
@@ -297,6 +386,7 @@ export default function ReviewsSection() {
                   onChange={updateField}
                   placeholder="Enter your name"
                   className="input-control"
+                  disabled={isSubmitting}
                   required
                 />
               </label>
@@ -304,12 +394,14 @@ export default function ReviewsSection() {
               <RatingStars
                 interactive
                 value={form.rating}
-                onChange={(rating) =>
+                onChange={(rating) => {
                   setForm((currentForm) => ({
                     ...currentForm,
                     rating,
-                  }))
-                }
+                  }));
+
+                  setMessage("");
+                }}
               />
 
               <label>
@@ -324,6 +416,7 @@ export default function ReviewsSection() {
                   placeholder="How was your experience?"
                   rows="5"
                   className="input-control resize-none"
+                  disabled={isSubmitting}
                   required
                 />
               </label>
@@ -338,6 +431,7 @@ export default function ReviewsSection() {
                       ? "border-brand-gold/20 bg-brand-gold/10 text-brand-navy"
                       : "border-red-100 bg-red-50 text-red-600"
                       }`}
+                    role="alert"
                   >
                     {message}
                   </motion.p>
@@ -345,13 +439,20 @@ export default function ReviewsSection() {
               </AnimatePresence>
 
               <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.97 }}
+                whileHover={{ scale: isSubmitting ? 1 : 1.02 }}
+                whileTap={{ scale: isSubmitting ? 1 : 0.97 }}
                 type="submit"
-                className="btn-primary w-full"
+                disabled={isSubmitting}
+                className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <Send size={17} />
-                Submit review
+                {isSubmitting ? (
+                  "Submitting..."
+                ) : (
+                  <>
+                    <Send size={17} />
+                    Submit review
+                  </>
+                )}
               </motion.button>
             </form>
           </motion.div>

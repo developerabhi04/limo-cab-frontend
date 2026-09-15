@@ -132,7 +132,7 @@ export default function Home() {
 
       <section
         ref={heroRef}
-        className="relative overflow-hidden bg-hero-pattern bg-cover bg-center"
+        className="relative overflow-visible bg-hero-pattern bg-cover bg-center"
       >
         <motion.div
           style={{ y: blobY }}

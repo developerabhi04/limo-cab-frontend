@@ -154,7 +154,7 @@ export default function SearchBox() {
       params.set("returnTime", form.returnTime);
     }
 
-    navigate(`/fleet?${params.toString()}`);
+    navigate(`/booking?${params.toString()}`);
   };
 
   const inputClass = (hasError) =>
@@ -193,7 +193,7 @@ export default function SearchBox() {
                     <motion.span
                       layoutId="searchbox-tab-underline"
                       transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                      className="absolute inset-x-3 -bottom-px h-[2px] bg-gold-gradient"
+                      className="pointer-events-none absolute bottom-0 left-1/2 h-[2px] w-10 -translate-x-1/2 rounded-full bg-gold-gradient sm:w-12"
                     />
                   )}
                 </button>
@@ -550,7 +550,7 @@ export default function SearchBox() {
               >
                 <span className="absolute inset-0 -translate-x-full bg-white/25 transition-transform duration-500 group-hover:translate-x-0" />
                 <Search size={19} />
-                Find available cabs
+                Book Your Ride
               </motion.button>
             </div>
           </div>

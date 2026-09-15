@@ -16,7 +16,11 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { cars } from "../data/cars";
+
+import { getCars } from "../services/carService";
+import { createBooking } from "../services/bookingService";
+
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
 
 const steps = [
   { number: 1, label: "Journey" },
@@ -86,36 +90,84 @@ export default function Booking() {
   const [searchParams] = useSearchParams();
   const formHeadingRef = useRef(null);
 
-  const initialCar = searchParams.get("car") || "";
-  const pickupFromSearch = searchParams.get("pickup") || "";
-  const dropFromSearch = searchParams.get("drop") || "";
-  const dateFromSearch = searchParams.get("date") || "";
-  const timeFromSearch = searchParams.get("time") || "";
-  const journeyTypeFromSearch = searchParams.get("journeyType") || "one-way";
-  const tripTypeFromSearch = searchParams.get("tripType") || "local";
-
   const [step, setStep] = useState(1);
   const [direction, setDirection] = useState(1);
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLoadingCars, setIsLoadingCars] = useState(true);
+  const [cars, setCars] = useState([]);
   const [errors, setErrors] = useState({});
-  const [form, setForm] = useState({
-    ...initialForm,
-    car: initialCar,
-    pickup: pickupFromSearch,
-    drop: dropFromSearch,
-    date: dateFromSearch,
-    time: timeFromSearch,
-    journeyType: journeyTypeFromSearch,
-    tripType: tripTypeFromSearch,
-  });
+  const [form, setForm] = useState(initialForm);
+
+  const isRoundTrip = form.journeyType === "round-trip";
 
   const selectedCar = useMemo(
     () => cars.find((car) => car.id === form.car),
-    [form.car]
+    [cars, form.car]
   );
 
-  const isRoundTrip = form.journeyType === "round-trip";
+  useEffect(() => {
+    const initialCar = searchParams.get("car") || "";
+    const pickup = searchParams.get("pickup") || "";
+    const drop = searchParams.get("drop") || "";
+    const date = searchParams.get("date") || "";
+    const time = searchParams.get("time") || "";
+    const returnDate = searchParams.get("returnDate") || "";
+    const returnTime = searchParams.get("returnTime") || "";
+    const passengers = searchParams.get("passengers") || "1";
+    const luggage = searchParams.get("luggage") || "0";
+    const journeyType = searchParams.get("journeyType") || "one-way";
+    const tripType = searchParams.get("tripType") || "local";
+
+    setForm((currentForm) => ({
+      ...currentForm,
+      car: initialCar,
+      pickup,
+      drop,
+      date,
+      time,
+      returnDate,
+      returnTime,
+      passengers,
+      luggage,
+      journeyType,
+      tripType,
+    }));
+  }, [searchParams]);
+
+  useEffect(() => {
+    let ignore = false;
+
+    async function loadCars() {
+      setIsLoadingCars(true);
+
+      try {
+        const data = await getCars();
+
+        if (!ignore) {
+          setCars(Array.isArray(data) ? data : []);
+        }
+      } catch (error) {
+        if (!ignore) {
+          setCars([]);
+          setErrors((currentErrors) => ({
+            ...currentErrors,
+            form: "Vehicles could not be loaded. Please try again.",
+          }));
+        }
+      } finally {
+        if (!ignore) {
+          setIsLoadingCars(false);
+        }
+      }
+    }
+
+    loadCars();
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   useEffect(() => {
     formHeadingRef.current?.focus();
@@ -132,6 +184,7 @@ export default function Booking() {
     setErrors((currentErrors) => ({
       ...currentErrors,
       [name]: "",
+      form: "",
     }));
   };
 
@@ -146,7 +199,9 @@ export default function Booking() {
     setForm((currentForm) => ({
       ...currentForm,
       journeyType,
-      ...(journeyType === "one-way" ? { returnDate: "", returnTime: "" } : {}),
+      ...(journeyType === "one-way"
+        ? { returnDate: "", returnTime: "" }
+        : {}),
     }));
 
     setErrors((currentErrors) => ({
@@ -207,10 +262,8 @@ export default function Booking() {
       }
     }
 
-    if (stepNumber === 2) {
-      if (!form.car) {
-        nextErrors.car = "Please select a vehicle.";
-      }
+    if (stepNumber === 2 && !form.car) {
+      nextErrors.car = "Please select a vehicle.";
     }
 
     if (stepNumber === 3) {
@@ -220,7 +273,7 @@ export default function Booking() {
 
       if (!form.phone.trim()) {
         nextErrors.phone = "Please enter your phone number.";
-      } else if (!/^[0-9+\-\s]{8,15}$/.test(form.phone.trim())) {
+      } else if (!/^[0-9+\-\s()]{8,15}$/.test(form.phone.trim())) {
         nextErrors.phone = "Please enter a valid phone number.";
       }
 
@@ -236,8 +289,7 @@ export default function Booking() {
   };
 
   const nextStep = () => {
-    const isValid = validateStep(step);
-    if (!isValid) return;
+    if (!validateStep(step)) return;
 
     if (step < 3) {
       setDirection(1);
@@ -253,35 +305,87 @@ export default function Booking() {
     }
   };
 
-  const handleSubmit = async (event) => {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     const isValid = validateStep(3);
-    if (!isValid) return;
+
+    if (!isValid) {
+      return;
+    }
+
+    if (!selectedCar) {
+      setErrors((currentErrors) => ({
+        ...currentErrors,
+        car: "Please select a vehicle before submitting.",
+      }));
+
+      setStep(2);
+      return;
+    }
 
     setIsSubmitting(true);
 
+    setErrors({});
+
     const bookingData = {
-      ...form,
-      vehicleName: selectedCar?.name,
-      vehiclePrice: selectedCar?.price,
-      createdAt: new Date().toISOString(),
-      status: "pending",
+      tripType: form.tripType,
+      journeyType: form.journeyType,
+
+      pickup: form.pickup.trim(),
+      drop: form.drop.trim(),
+
+      date: form.date,
+      time: form.time,
+
+      returnDate: form.returnDate,
+      returnTime: form.returnTime,
+
+      passengers: Number(form.passengers),
+      luggage: Number(form.luggage),
+
+      car: form.car,
+      vehicleName: selectedCar.name,
+      vehiclePrice: Number(selectedCar.price),
+
+      name: form.name.trim(),
+      phone: form.phone.trim(),
+      email: form.email.trim(),
+      notes: form.notes.trim(),
     };
 
-    // Temporary frontend-only storage. Later, replace this with a Django API request.
-    localStorage.setItem("limoCabLatestBooking", JSON.stringify(bookingData));
+    try {
+      const data = await createBooking(bookingData);
 
-    await new Promise((resolve) => setTimeout(resolve, 800));
+      const savedBooking = {
+        ...bookingData,
+        id: data?.id,
+        status: data?.status || "pending",
+        createdAt: data?.createdAt || new Date().toISOString(),
+      };
 
-    setIsSubmitting(false);
-    setSubmitted(true);
-  };
+      localStorage.setItem(
+        "limoCabLatestBooking",
+        JSON.stringify(savedBooking)
+      );
+
+      setSubmitted(true);
+    } catch (error) {
+      setErrors({
+        form:
+          error.message ||
+          "Booking could not be submitted. Please try again.",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
   const resetBooking = () => {
-    setForm({ ...initialForm, car: "" });
+    setForm(initialForm);
     setErrors({});
     setStep(1);
+    setDirection(-1);
     setSubmitted(false);
   };
 
@@ -317,12 +421,7 @@ export default function Booking() {
               vehicle, fare and driver details.
             </p>
 
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, duration: 0.4 }}
-              className="mx-auto mt-8 max-w-md rounded-2xl border border-white/10 bg-white/5 p-5 text-left text-sm"
-            >
+            <div className="mx-auto mt-8 max-w-md rounded-2xl border border-white/10 bg-white/5 p-5 text-left text-sm">
               <p className="break-words">
                 <span className="text-slate-400">Passenger: </span>
                 {form.name}
@@ -345,7 +444,7 @@ export default function Booking() {
                 <span className="text-slate-400">Vehicle: </span>
                 {selectedCar?.name || "Vehicle not selected"}
               </p>
-            </motion.div>
+            </div>
 
             <motion.button
               whileHover={{ scale: 1.03 }}
@@ -412,7 +511,8 @@ export default function Booking() {
                       <motion.span
                         animate={{
                           scale: isActive ? 1.1 : 1,
-                          backgroundColor: isActive || isComplete ? "#0b1220" : "#ffffff",
+                          backgroundColor:
+                            isActive || isComplete ? "#0b1220" : "#ffffff",
                         }}
                         transition={{ duration: 0.3 }}
                         className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold ${isActive || isComplete
@@ -454,9 +554,14 @@ export default function Booking() {
           </p>
 
           {errors.form && (
-            <div className="mb-5 rounded-xl bg-red-50 p-4 text-sm font-medium text-red-700">
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-5 rounded-xl bg-red-50 p-4 text-sm font-medium text-red-700"
+              role="alert"
+            >
               {errors.form}
-            </div>
+            </motion.div>
           )}
 
           <form
@@ -832,75 +937,107 @@ export default function Booking() {
                       </div>
                     )}
 
-                    <fieldset>
-                      <legend className="sr-only">Available vehicles</legend>
+                    {isLoadingCars ? (
                       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        {cars.map((car) => {
-                          const selected = form.car === car.id;
+                        {Array.from({ length: 6 }).map((_, index) => (
+                          <div
+                            key={index}
+                            className="animate-pulse overflow-hidden rounded-2xl border border-slate-100"
+                          >
+                            <div className="h-36 bg-slate-200" />
+                            <div className="space-y-3 p-4">
+                              <div className="h-4 rounded bg-slate-200" />
+                              <div className="h-3 rounded bg-slate-200" />
+                              <div className="h-3 w-2/3 rounded bg-slate-200" />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : cars.length === 0 ? (
+                      <div className="rounded-2xl bg-red-50 p-6 text-center text-sm font-medium text-red-700">
+                        No vehicles are available right now.
+                      </div>
+                    ) : (
+                      <fieldset>
+                        <legend className="sr-only">Available vehicles</legend>
+                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                          {cars.map((car) => {
+                            const selected = form.car === car.id;
 
-                          return (
-                            <motion.label
-                              key={car.id}
-                              whileHover={{ y: -4 }}
-                              transition={{ type: "spring", stiffness: 260, damping: 20 }}
-                              className={`group cursor-pointer overflow-hidden rounded-2xl border-2 transition-colors duration-300 ${selected
-                                ? "border-brand-gold shadow-elevated"
-                                : "border-slate-100 hover:border-brand-gold/40 hover:shadow-md"
-                                }`}
-                            >
-                              <input
-                                type="radio"
-                                name="car"
-                                value={car.id}
-                                checked={selected}
-                                onChange={updateField}
-                                className="sr-only"
-                              />
-
-                              <div className="relative">
-                                <img
-                                  src={car.image}
-                                  alt={car.name}
-                                  className="h-40 w-full object-cover transition-transform duration-300 group-hover:scale-105 sm:h-36"
+                            return (
+                              <motion.label
+                                key={car.id}
+                                whileHover={{ y: -4 }}
+                                transition={{
+                                  type: "spring",
+                                  stiffness: 260,
+                                  damping: 20,
+                                }}
+                                className={`group cursor-pointer overflow-hidden rounded-2xl border-2 transition-colors duration-300 ${selected
+                                  ? "border-brand-gold shadow-elevated"
+                                  : "border-slate-100 hover:border-brand-gold/40 hover:shadow-md"
+                                  }`}
+                              >
+                                <input
+                                  type="radio"
+                                  name="car"
+                                  value={car.id}
+                                  checked={selected}
+                                  onChange={updateField}
+                                  className="sr-only"
                                 />
-                                {selected && (
-                                  <motion.span
-                                    initial={{ scale: 0 }}
-                                    animate={{ scale: 1 }}
-                                    transition={{ type: "spring", stiffness: 300, damping: 15 }}
-                                    className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-brand-navy text-brand-gold shadow"
-                                  >
-                                    <Check size={17} />
-                                  </motion.span>
-                                )}
-                              </div>
 
-                              <div className="p-4">
-                                <div className="flex items-start justify-between gap-3">
-                                  <div>
-                                    <h3 className="font-extrabold text-brand-navy">
-                                      {car.name}
-                                    </h3>
-                                    <p className="mt-1 text-xs text-slate-500">
-                                      {car.category}
+                                <div className="relative">
+                                  <img
+                                    src={car.image}
+                                    alt={car.name}
+                                    className="h-40 w-full object-cover transition-transform duration-300 group-hover:scale-105 sm:h-36"
+                                  />
+
+                                  {selected && (
+                                    <motion.span
+                                      initial={{ scale: 0 }}
+                                      animate={{ scale: 1 }}
+                                      transition={{
+                                        type: "spring",
+                                        stiffness: 300,
+                                        damping: 15,
+                                      }}
+                                      className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-brand-navy text-brand-gold shadow"
+                                    >
+                                      <Check size={17} />
+                                    </motion.span>
+                                  )}
+                                </div>
+
+                                <div className="p-4">
+                                  <div className="flex items-start justify-between gap-3">
+                                    <div>
+                                      <h3 className="font-extrabold text-brand-navy">
+                                        {car.name}
+                                      </h3>
+                                      <p className="mt-1 text-xs text-slate-500">
+                                        {car.category}
+                                      </p>
+                                    </div>
+
+                                    <p className="whitespace-nowrap font-extrabold text-brand-gold">
+                                      ₹{car.price}/km
                                     </p>
                                   </div>
-                                  <p className="whitespace-nowrap font-extrabold text-brand-gold">
-                                    ₹{car.price}/km
-                                  </p>
-                                </div>
 
-                                <div className="mt-4 flex gap-4 border-t border-slate-100 pt-3 text-xs text-slate-500">
-                                  <span>{car.seats} seats</span>
-                                  <span>{car.bags} bags</span>
-                                  <span>★ {car.rating}</span>
+                                  <div className="mt-4 flex gap-4 border-t border-slate-100 pt-3 text-xs text-slate-500">
+                                    <span>{car.seats} seats</span>
+                                    <span>{car.bags} bags</span>
+                                    <span>★ {car.rating}</span>
+                                  </div>
                                 </div>
-                              </div>
-                            </motion.label>
-                          );
-                        })}
-                      </div>
-                    </fieldset>
+                              </motion.label>
+                            );
+                          })}
+                        </div>
+                      </fieldset>
+                    )}
                   </motion.div>
                 )}
 
@@ -1025,29 +1162,20 @@ export default function Booking() {
                         </p>
                         {isRoundTrip && (
                           <p>
-                            <span className="font-bold text-slate-800">
-                              Return:{" "}
-                            </span>
-                            {form.returnDate || "Not selected"} at{" "}
-                            {form.returnTime || "Not selected"}
+                            <span className="font-bold text-slate-800">Return: </span>
+                            {form.returnDate || "Not selected"} at {form.returnTime || "Not selected"}
                           </p>
                         )}
                         <p>
-                          <span className="font-bold text-slate-800">
-                            Passengers:{" "}
-                          </span>
+                          <span className="font-bold text-slate-800">Passengers: </span>
                           {form.passengers}
                         </p>
                         <p>
-                          <span className="font-bold text-slate-800">
-                            Luggage:{" "}
-                          </span>
+                          <span className="font-bold text-slate-800">Luggage: </span>
                           {form.luggage}
                         </p>
                         <p className="break-words sm:col-span-2">
-                          <span className="font-bold text-slate-800">
-                            Vehicle:{" "}
-                          </span>
+                          <span className="font-bold text-slate-800">Vehicle: </span>
                           {selectedCar?.name || "Not selected"}
                         </p>
                       </div>
