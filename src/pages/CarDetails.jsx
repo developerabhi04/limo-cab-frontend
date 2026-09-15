@@ -1,153 +1,291 @@
 import {
   ArrowLeft,
-  BriefcaseBusiness,
+  ArrowRight,
+  CarFront,
   CheckCircle2,
-  ShieldCheck,
+  Luggage,
   Star,
   Users,
 } from "lucide-react";
+
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
+
 import Button from "../components/Button";
-import { cars } from "../data/cars";
+import Seo from "../components/Seo";
+import { getCarById } from "../services/carService";
+
 
 export default function CarDetails() {
   const { id } = useParams();
-  const car = cars.find((item) => item.id === id);
 
-  if (!car) {
+  const [car, setCar] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+
+
+  useEffect(() => {
+    let ignore = false;
+
+    async function loadCar() {
+      setIsLoading(true);
+      setLoadError("");
+
+      try {
+        const data = await getCarById(id);
+
+        if (!ignore) {
+          setCar(data);
+        }
+      } catch (error) {
+        if (!ignore) {
+          setCar(null);
+          setLoadError(
+            error.message ||
+            "The vehicle you requested does not exist or may have been removed."
+          );
+        }
+      } finally {
+        if (!ignore) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    if (!id) {
+      setCar(null);
+      setLoadError("Vehicle ID is missing.");
+      setIsLoading(false);
+      return;
+    }
+
+    loadCar();
+
+    return () => {
+      ignore = true;
+    };
+  }, [id]);
+
+
+  if (isLoading) {
     return (
-      <div className="container-page py-24 text-center">
-        <h1 className="text-3xl font-extrabold text-brand-navy">
-          Vehicle not found
-        </h1>
-        <Link
-          to="/fleet"
-          className="mt-6 inline-block font-bold text-brand-gold"
-        >
-          Back to fleet
-        </Link>
-      </div>
+      <section className="section-space">
+        <div className="container-page">
+          <div className="mx-auto max-w-5xl animate-pulse">
+            <div className="h-5 w-36 rounded bg-slate-200" />
+            <div className="mt-5 h-12 w-4/5 rounded bg-slate-200" />
+            <div className="mt-8 h-[280px] rounded-3xl bg-slate-200 sm:h-[430px]" />
+          </div>
+        </div>
+      </section>
     );
   }
 
+
+  if (loadError || !car) {
+    return (
+      <section className="section-space">
+        <div className="container-page text-center">
+          <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-brand-gold">
+            Vehicle unavailable
+          </p>
+
+          <h1 className="mt-3 text-3xl font-extrabold text-brand-navy">
+            Vehicle not found
+          </h1>
+
+          <p className="mx-auto mt-4 max-w-md leading-7 text-slate-500">
+            {loadError ||
+              "The vehicle you requested does not exist or may have been removed."}
+          </p>
+
+          <Button to="/fleet" className="mt-7">
+            Back to fleet
+          </Button>
+        </div>
+      </section>
+    );
+  }
+
+
+  const features = Array.isArray(car.features) ? car.features : [];
+
+
   return (
-    <section className="section-space">
-      <div className="container-page">
-        <Link
-          to="/fleet"
-          className="mb-8 inline-flex items-center gap-2 text-sm font-bold text-slate-500 transition hover:text-brand-gold"
-        >
-          <ArrowLeft size={17} />
-          Back to fleet
-        </Link>
+    <>
+      <Seo
+        title={`${car.name} - Cab Rental`}
+        description={
+          car.description ||
+          `Book ${car.name} with LimoCab for comfortable local, airport and outstation travel.`
+        }
+        keywords={`${car.name}, ${car.type}, cab rental, Delhi NCR cab, LimoCab`}
+        path={`/fleet/${car.id}`}
+      />
 
-        <div className="grid items-start gap-10 lg:grid-cols-[1.1fr_.9fr]">
-          <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-            className="relative overflow-hidden rounded-3xl border border-brand-gold/15 bg-slate-100 shadow-[0_25px_60px_-20px_rgba(11,18,32,0.3)]"
+      <section className="relative overflow-hidden bg-brand-navy py-14 text-white sm:py-20">
+        <div className="pointer-events-none absolute -left-20 top-0 h-72 w-72 rounded-full bg-brand-gold/10 blur-3xl" />
+        <div className="pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full bg-brand-gold/10 blur-3xl" />
+
+        <div className="container-page relative z-10">
+          <Link
+            to="/fleet"
+            className="inline-flex items-center gap-2 text-sm font-bold text-slate-300 transition hover:text-brand-gold"
           >
-            <span className="absolute left-5 top-5 z-10 rounded-full bg-brand-navy/90 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-brand-gold backdrop-blur-sm">
-              {car.type}
-            </span>
-            <motion.img
-              whileHover={{ scale: 1.05 }}
-              transition={{ duration: 0.6 }}
-              src={car.image}
-              alt={car.name}
-              className="h-[360px] w-full object-cover sm:h-[520px]"
-            />
-          </motion.div>
+            <ArrowLeft size={17} />
+            Back to fleet
+          </Link>
 
-          <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut", delay: 0.1 }}
-          >
-            <span className="badge-gold">{car.category}</span>
+          <div className="mt-10 grid gap-8 lg:grid-cols-2 lg:items-center">
+            <motion.div
+              initial={{ opacity: 0, x: -25 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.55, ease: "easeOut" }}
+            >
+              <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-brand-gold">
+                {car.category || "LimoCab fleet"}
+              </p>
 
-            <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-brand-navy">
-              {car.name}
-            </h1>
+              <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">
+                {car.name}
+              </h1>
 
-            <p className="mt-4 leading-7 text-slate-500">{car.description}</p>
+              <p className="mt-5 max-w-xl text-lg leading-8 text-slate-300">
+                {car.description ||
+                  "A comfortable and reliable vehicle for your next journey."}
+              </p>
 
-            <div className="mt-7 grid grid-cols-2 gap-3">
-              <motion.div whileHover={{ y: -4 }} className="stat-tile">
-                <Users className="mb-3 text-brand-gold" size={22} />
-                <p className="text-xs text-slate-500">Passenger capacity</p>
-                <p className="mt-1 font-extrabold text-brand-navy">
-                  {car.seats} seats
-                </p>
-              </motion.div>
+              <div className="mt-7 flex flex-wrap items-center gap-5 text-sm font-semibold text-slate-200">
+                <span className="flex items-center gap-2">
+                  <Users size={18} className="text-brand-gold" />
+                  {car.seats || 0} seats
+                </span>
 
-              <motion.div whileHover={{ y: -4 }} className="stat-tile">
-                <BriefcaseBusiness className="mb-3 text-brand-gold" size={22} />
-                <p className="text-xs text-slate-500">Luggage capacity</p>
-                <p className="mt-1 font-extrabold text-brand-navy">
-                  {car.bags} bags
-                </p>
-              </motion.div>
-            </div>
+                <span className="flex items-center gap-2">
+                  <Luggage size={18} className="text-brand-gold" />
+                  {car.bags || 0} bags
+                </span>
 
-            <div className="card-elevated mt-7 p-5">
-              <div className="flex items-end justify-between">
-                <div>
-                  <p className="text-sm text-slate-500">Starting from</p>
-                  <p className="mt-1 text-3xl font-extrabold text-brand-navy">
-                    ₹{car.price}
-                    <span className="text-sm font-medium text-slate-400">
-                      {" "}
-                      / km
-                    </span>
-                  </p>
+                <span className="flex items-center gap-2">
+                  <Star
+                    size={18}
+                    className="fill-brand-gold text-brand-gold"
+                  />
+                  {car.rating || "N/A"} rating
+                </span>
+              </div>
+
+              <p className="mt-8 text-3xl font-extrabold text-brand-gold">
+                ₹{car.price}/km
+              </p>
+
+              <Button
+                to={`/booking?car=${encodeURIComponent(car.id)}`}
+                className="mt-7"
+              >
+                Book this vehicle
+                <ArrowRight size={17} />
+              </Button>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, x: 25 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.55, ease: "easeOut", delay: 0.1 }}
+              className="overflow-hidden rounded-3xl border border-white/10 shadow-elevated"
+            >
+              <img
+                src={car.image}
+                alt={car.name}
+                className="h-[300px] w-full object-cover sm:h-[420px]"
+              />
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section-space bg-slate-50">
+        <div className="container-page">
+          <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-[1fr_340px]">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.55 }}
+              className="card-elevated p-6 sm:p-8"
+            >
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-gold/10 text-brand-gold">
+                  <CarFront size={22} />
                 </div>
 
-                <div className="text-right">
-                  <p className="text-sm text-slate-500">Rating</p>
-                  <p className="mt-1 flex items-center justify-end gap-1 font-extrabold text-brand-navy">
-                    <Star size={16} className="fill-brand-gold text-brand-gold" />
-                    {car.rating}
+                <div>
+                  <h2 className="text-2xl font-extrabold text-brand-navy">
+                    Vehicle features
+                  </h2>
+
+                  <p className="mt-1 text-sm text-slate-500">
+                    Comfort and convenience for your journey.
                   </p>
                 </div>
               </div>
 
-              <Button to={`/booking?car=${car.id}`} className="mt-6 w-full">
-                Book this vehicle
-              </Button>
-            </div>
+              {features.length > 0 ? (
+                <div className="mt-7 grid gap-4 sm:grid-cols-2">
+                  {features.map((feature, index) => (
+                    <div
+                      key={`${feature}-${index}`}
+                      className="flex items-start gap-3 rounded-xl bg-slate-50 p-4"
+                    >
+                      <CheckCircle2
+                        size={19}
+                        className="mt-0.5 shrink-0 text-brand-gold"
+                      />
+                      <span className="text-sm font-semibold leading-6 text-slate-600">
+                        {feature}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-7 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+                  Vehicle features will be updated soon.
+                </p>
+              )}
+            </motion.div>
 
-            <div className="mt-7">
-              <h2 className="text-lg font-extrabold text-brand-navy">
-                Vehicle features
+            <motion.aside
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.55, delay: 0.1 }}
+              className="card-elevated h-fit p-6"
+            >
+              <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-brand-gold">
+                Ready to travel?
+              </p>
+
+              <h2 className="mt-3 text-2xl font-extrabold text-brand-navy">
+                Reserve {car.name}
               </h2>
 
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                {car.features.map((feature) => (
-                  <p
-                    key={feature}
-                    className="flex items-center gap-2 text-sm text-slate-600"
-                  >
-                    <CheckCircle2 size={17} className="shrink-0 text-brand-gold" />
-                    {feature}
-                  </p>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-8 flex items-center gap-3 rounded-2xl border border-brand-gold/20 bg-brand-navy p-5 text-white">
-              <ShieldCheck className="shrink-0 text-brand-gold" size={26} />
-              <p className="text-sm leading-6 text-slate-200">
-                Every booking includes a professional driver and customer
-                support throughout your journey.
+              <p className="mt-4 leading-7 text-slate-500">
+                Tell us your pickup, destination, travel date and passenger
+                count. Our team will confirm your booking shortly.
               </p>
-            </div>
-          </motion.div>
-        </div>
-      </div>
-    </section>
-  );
 
+              <Button
+                to={`/booking?car=${encodeURIComponent(car.id)}`}
+                className="mt-6 w-full"
+              >
+                Book this vehicle
+                <ArrowRight size={17} />
+              </Button>
+            </motion.aside>
+          </div>
+        </div>
+      </section>
+    </>
+  );
 }
