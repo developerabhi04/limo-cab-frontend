@@ -9,7 +9,7 @@ export const cars = [
     price: 14,
     rating: "4.8",
     image:
-      "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=1000&q=85",
+      "https://www.cabserviceshyderabad.com/images/about-cab.png",
     description:
       "A comfortable and economical sedan for airport rides, city travel and daily office commutes.",
     features: [
@@ -29,7 +29,7 @@ export const cars = [
     price: 15,
     rating: "4.7",
     image:
-      "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1000&q=85",
+      "https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/bc78e788-129f-53ef-8655-4e1660c38b35/90d2735a-52ca-50f1-8d55-01b49ec303c1.jpg",
     description:
       "A refined compact sedan suitable for city travel, airport transfers and comfortable daily rides.",
     features: [
@@ -49,7 +49,7 @@ export const cars = [
     price: 15,
     rating: "4.7",
     image:
-      "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1000&q=85",
+      "https://st.perplexity.ai/estatic/0b226c450798410ac541646c86ec31afd840e5beab817a5d84fa821e7db61981ec84c3b4a3f072a7a2e1899c9fb06c6e49c83ab7983155c3aa31380625755137f3d6fe240dff407d5a65e1b70c17601a477a7269b6d5effb539653c49102c6a2e6d0af23f2061d80d861797c342b07be",
     description:
       "A practical city sedan with comfortable seating for office commutes, local travel and airport drops.",
     features: [
@@ -69,7 +69,7 @@ export const cars = [
     price: 18,
     rating: "4.8",
     image:
-      "https://images.unsplash.com/photo-1494905998402-395d579af36f?auto=format&fit=crop&w=1000&q=85",
+      "https://swarajya.gumlet.io/swarajya/2018-09/9c8335ab-9e86-4f52-92b6-625fd12332cf/28f1af45_af6b_4adc_9022_d75d0f840159.jpg?w=1200&h=675&auto=format%2Ccompress&fit=max&enlarge=true",
     description:
       "A spacious premium sedan for business travel, longer airport transfers and comfortable city journeys.",
     features: [

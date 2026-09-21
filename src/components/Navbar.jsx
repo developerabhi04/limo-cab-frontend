@@ -9,6 +9,7 @@ const links = [
   { label: "About", to: "/about" },
   { label: "Services", to: "/services" },
   { label: "Our Fleet", to: "/fleet" },
+  { label: "Gallery", to: "/gallery" },
   { label: "Contact", to: "/contact" },
 ];
 
@@ -54,24 +55,22 @@ export default function Navbar() {
           className="group flex items-center gap-3"
           onClick={closeMenu}
         >
-          <motion.span
-            whileHover={{ scale: 1.08, rotate: -4 }}
+          <motion.img
+            src="/logo.png"
+            alt="Limo Cab Service logo"
+            whileHover={{ scale: 1.06 }}
             transition={{ type: "spring", stiffness: 300, damping: 14 }}
-            className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-brand-navy text-lg font-extrabold text-brand-gold shadow-md"
-          >
-            <span className="relative z-10">LC</span>
-            <span className="absolute inset-0 rounded-xl bg-gold-gradient opacity-0 transition-opacity duration-300 group-hover:opacity-15" />
-            <span className="absolute inset-0 rounded-xl border border-brand-gold/40" />
-          </motion.span>
+            className="h-16 w-13 rounded-xl object-contain"
+          />
 
-          <span className="leading-none">
+          {/* <span className="leading-none">
             <span className="block text-xl font-extrabold tracking-tight text-brand-navy">
               LIMO<span className="text-brand-gold">CAB</span>
             </span>
             <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
               Way of reliable
             </span>
-          </span>
+          </span> */}
         </Link>
 
         <nav className="hidden items-center gap-7 lg:flex">

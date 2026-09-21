@@ -21,6 +21,8 @@ import Seo from "../components/Seo";
 import TiltCard from "../components/TiltCard";
 import { cars } from "../data/cars";
 import BlogPreview from "../components/BlogPreview";
+import Gallery from "../components/Gallery";
+import { OurPartners } from "../components/OurPartners";
 
 const services = [
   {
@@ -103,9 +105,9 @@ function HeroImage() {
         className="ml-auto max-w-md rounded-[2rem] border border-white/20 bg-white/10 p-3 shadow-2xl shadow-black/40 backdrop-blur"
       >
         <img
-          src={cars[1].image}
+          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRf1sazDwRMW4L_2T79rN52vz4gWrRsqOzKhkDBsLp94u6vX_gdhU0Fd0D4&s=10"
           alt="Premium Toyota Innova"
-          className="h-[430px] w-full rounded-[1.5rem] object-cover"
+          className="h-[450px] w-full rounded-[1.5rem] object-cover"
           style={{ transform: "translateZ(30px)" }}
         />
       </motion.div>
@@ -132,8 +134,24 @@ export default function Home() {
 
       <section
         ref={heroRef}
-        className="relative overflow-visible bg-hero-pattern bg-cover bg-center"
+        className="relative overflow-visible bg-brand-navy"
       >
+        {/* Background photo */}
+        <div className="absolute inset-0">
+          <img
+            src="https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=2000&q=80"
+            alt="Premium cab ready for a journey"
+            className="h-full w-full object-cover"
+            fetchPriority="high"
+            decoding="async"
+          />
+
+          {/* Gradient overlay for readability + brand color */}
+          <div className="absolute inset-0 bg-gradient-to-r from-brand-navy via-brand-navy/90 to-brand-navy/50" />
+          <div className="absolute inset-0 bg-gradient-to-t from-brand-navy via-transparent to-transparent" />
+        </div>
+
+        {/* Decorative glow blobs */}
         <motion.div
           style={{ y: blobY }}
           className="pointer-events-none absolute -left-20 top-10 h-72 w-72 rounded-full bg-brand-orange/30 blur-3xl"
@@ -144,7 +162,7 @@ export default function Home() {
         />
         <div className="pointer-events-none absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-white/10 blur-3xl animate-blob" />
 
-        <div className="container-page relative z-10 grid min-h-[700px] items-center gap-10 py-14 sm:py-20 lg:min-h-[680px] lg:grid-cols-[1.05fr_.95fr] lg:gap-12">
+        <div className="container-page relative z-10 grid min-h-[620px] items-center gap-10 py-16 sm:min-h-[680px] sm:py-20 lg:min-h-[680px] lg:grid-cols-[1.05fr_.95fr] lg:gap-12">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -403,6 +421,10 @@ export default function Home() {
           </motion.div>
         </div>
       </section>
+
+      <Gallery limit={5} />
+
+      <OurPartners />
 
       <ReviewsSection />
 

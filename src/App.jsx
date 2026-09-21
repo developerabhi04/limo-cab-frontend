@@ -12,6 +12,7 @@ import MetaPixel from "./components/MetaPixel";
 import ServiceDetails from "./pages/ServiceDetails";
 import Blogs from "./pages/Blogs";
 import BlogDetails from "./pages/BlogDetails";
+import GalleryPage from "./pages/GalleryPage";
 
 
 
@@ -29,6 +30,7 @@ export default function App() {
           <Route path="/booking" element={<Booking />} />
           <Route path="/blogs" element={<Blogs />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/gallery" element={<GalleryPage />} />
           <Route path="/services" element={<Services />} />
           <Route path="/services/:serviceId" element={<ServiceDetails />} />
           <Route path="/blogs/:blogId" element={<BlogDetails />} />

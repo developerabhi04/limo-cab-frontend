@@ -24,13 +24,13 @@ export default function Footer() {
       >
         <motion.div variants={fadeUp}>
           <Link to="/" className="mb-5 inline-flex items-center gap-3">
-            <span className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 text-sm font-extrabold text-brand-gold">
-              LC
-              <span className="absolute inset-0 rounded-xl border border-brand-gold/30" />
-            </span>
-            <span className="text-xl font-extrabold text-white">
-              LIMO<span className="text-brand-gold">CAB</span>
-            </span>
+            <motion.img
+              src="/footer.png"
+              alt="Limo Cab Service logo"
+              whileHover={{ scale: 1.06 }}
+              transition={{ type: "spring", stiffness: 300, damping: 14 }}
+              className="h-16 w-15 rounded-xl object-contain"
+            />
           </Link>
 
           <p className="max-w-xs text-sm leading-7 text-slate-400">

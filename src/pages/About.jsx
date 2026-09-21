@@ -60,7 +60,7 @@ export default function About() {
               <motion.img
                 whileHover={{ scale: 1.05 }}
                 transition={{ duration: 0.6 }}
-                src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1200&q=85"
+                src="https://content.jdmagicbox.com/v2/comp/delhi/f1/011pxx11.xx11.190316154502.p1f1/catalogue/limo-cab-service-dlf-city-phase-4-gurgaon-car-hire-28kji34np1.jpg"
                 alt="Limo Cab vehicle"
                 className="h-[460px] w-full object-cover"
               />
