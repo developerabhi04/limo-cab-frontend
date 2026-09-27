@@ -13,6 +13,7 @@ import ServiceDetails from "./pages/ServiceDetails";
 import Blogs from "./pages/Blogs";
 import BlogDetails from "./pages/BlogDetails";
 import GalleryPage from "./pages/GalleryPage";
+import LeaveReview from "./pages/LeaveReview.jsx";
 
 
 
@@ -31,8 +32,8 @@ export default function App() {
           <Route path="/blogs" element={<Blogs />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/gallery" element={<GalleryPage />} />
-          <Route path="/services" element={<Services />} />
           <Route path="/services/:serviceId" element={<ServiceDetails />} />
+          <Route path="/leave-review" element={<LeaveReview />} />
           <Route path="/blogs/:blogId" element={<BlogDetails />} />
           <Route path="*" element={<NotFound />} />
         </Route>
