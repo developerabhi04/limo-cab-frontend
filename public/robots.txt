@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+Disallow: /admin
+Disallow: /admin/
+Disallow: /leave-review
+Disallow: /leave-review/
+
+Sitemap: https://YOUR_FRONTEND_DOMAIN.com/sitemap.xml

@@ -1,0 +1,21 @@
+{
+    "name": "Limo Cab Service",
+    "short_name": "LimoCab",
+    "description": "Reliable cab service for Delhi NCR, airport transfers and outstation journeys.",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#0b1220",
+    "theme_color": "#0b1220",
+    "icons": [
+        {
+            "src": "/images/limocab-icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "/images/limocab-icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ]
+}

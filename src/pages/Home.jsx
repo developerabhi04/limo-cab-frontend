@@ -23,6 +23,9 @@ import { cars } from "../data/cars";
 import BlogPreview from "../components/BlogPreview";
 import Gallery from "../components/Gallery";
 import { OurPartners } from "../components/OurPartners";
+import PopularRoutes from "../components/PopularRoutes";
+import RoadBanner from "../components/RoadBanner";
+import BottomContactCards from "../components/BottomContactCards";
 
 const services = [
   {
@@ -126,7 +129,7 @@ export default function Home() {
   return (
     <>
       <Seo
-        title="Premium Cab & Car Rental Service in Delhi NCR"
+        title="Premium-Cab & Car Rental Service in Delhi NCR"
         description="Book reliable local rides, airport transfers, corporate travel and outstation cabs in Delhi NCR with Limo Cab Service. Professional drivers, transparent pricing, 24/7 availability."
         keywords="cab service Delhi NCR, car rental Gurugram, airport taxi, outstation cabs, corporate cab service"
         path="/"
@@ -427,6 +430,12 @@ export default function Home() {
       <OurPartners />
 
       <ReviewsSection />
+
+      <RoadBanner />
+
+      <PopularRoutes />
+
+      <BottomContactCards />
 
       <BlogPreview />
 
