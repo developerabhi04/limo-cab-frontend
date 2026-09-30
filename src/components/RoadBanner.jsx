@@ -95,15 +95,18 @@ export default function RoadBanner() {
     return (
         <section
             aria-label="LimoCab road journey"
-            className="relative h-36 overflow-hidden bg-white sm:h-44"
+            className="relative h-48 overflow-hidden bg-white sm:h-60"
         >
-            <div className="absolute inset-x-0 top-0 h-[55%] bg-slate-50">
+            {/* Sky and cityscape */}
+            <div className="absolute inset-x-0 top-0 h-[42%] bg-slate-50">
                 <CityscapeLayer />
             </div>
 
-            <div className="absolute inset-x-0 bottom-0 h-[45%] bg-[#c9a24b]" />
+            {/* Complete highway area */}
+            <div className="absolute inset-x-0 bottom-0 h-[58%] bg-[#c9a24b]" />
 
-            <div className="absolute inset-x-0 bottom-[8%] h-[26%] bg-slate-600 sm:bottom-[10%] sm:h-[28%]">
+            {/* Top carriageway */}
+            <div className="absolute inset-x-0 bottom-[32%] h-[22%] bg-slate-600">
                 <motion.div
                     animate={{
                         backgroundPositionX: ["0px", "-160px"],
@@ -113,43 +116,69 @@ export default function RoadBanner() {
                         repeat: Infinity,
                         ease: "linear",
                     }}
-                    className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 [background-image:repeating-linear-gradient(90deg,rgba(255,255,255,0.95)_0px,rgba(255,255,255,0.95)_40px,transparent_40px,transparent_80px)]"
+                    className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2
+                    [background-image:repeating-linear-gradient(90deg,rgba(255,255,255,0.95)_0px,rgba(255,255,255,0.95)_40px,transparent_40px,transparent_80px)]"
                 />
             </div>
 
-            <motion.div
-                initial={{
-                    x: "-20vw",
-                }}
-                animate={{
-                    x: "120vw",
-                }}
-                transition={{
-                    duration: 7,
-                    repeat: Infinity,
-                    ease: "linear",
-                }}
-                className="absolute bottom-[9%] z-10 sm:bottom-[11%]"
-            >
-                <Taxi />
-            </motion.div>
+            {/* Central divider / median */}
+            <div className="absolute inset-x-0 bottom-[27%] h-[5%] bg-[#b88e35]">
+                <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 bg-yellow-200/70" />
+            </div>
 
+            {/* Bottom carriageway */}
+            <div className="absolute inset-x-0 bottom-[5%] h-[22%] bg-slate-600">
+                <motion.div
+                    animate={{
+                        backgroundPositionX: ["0px", "-160px"],
+                    }}
+                    transition={{
+                        duration: 2.2,
+                        repeat: Infinity,
+                        ease: "linear",
+                    }}
+                    className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2
+                    [background-image:repeating-linear-gradient(90deg,rgba(255,255,255,0.95)_0px,rgba(255,255,255,0.95)_40px,transparent_40px,transparent_80px)]"
+                />
+            </div>
+
+            {/* Optional median plants / divider blocks */}
+            <div className="absolute inset-x-0 bottom-[28%] flex justify-around">
+                {Array.from({ length: 10 }).map((_, index) => (
+                    <span
+                        key={index}
+                        className="h-2 w-3 rounded-full bg-green-700/70 sm:h-3 sm:w-5"
+                    />
+                ))}
+            </div>
+
+            {/* Car on top road: right to left */}
             <motion.div
-                initial={{
-                    x: "120vw",
-                }}
-                animate={{
-                    x: "-20vw",
-                }}
+                initial={{ x: "-20vw" }}
+                animate={{ x: "120vw" }}
                 transition={{
                     duration: 8.5,
                     delay: 1.2,
                     repeat: Infinity,
                     ease: "linear",
                 }}
-                className="absolute bottom-[9%] z-10 sm:bottom-[11%]"
+                className="absolute bottom-[36%] z-10"
             >
                 <Taxi flip />
+            </motion.div>
+
+            {/* Car on bottom road: right to left */}
+            <motion.div
+                initial={{ x: "120vw" }}
+                animate={{ x: "-20vw" }}
+                transition={{
+                    duration: 7,
+                    repeat: Infinity,
+                    ease: "linear",
+                }}
+                className="absolute bottom-[8%] z-10"
+            >
+                <Taxi />
             </motion.div>
         </section>
     );
