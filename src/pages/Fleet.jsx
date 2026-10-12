@@ -8,7 +8,7 @@ import PageHeader from "../components/PageHeader";
 import Seo from "../components/Seo";
 import { getCars } from "../services/carService";
 
-const categories = ["all", "sedan", "suv", "luxury", "traveller"];
+const categories = ["all", "sedan", "suv", "luxury", "MPV", "traveller"];
 
 export default function Fleet() {
   const [searchParams] = useSearchParams();
