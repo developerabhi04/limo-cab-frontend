@@ -532,6 +532,7 @@ export default function SearchBox() {
                         <option value="sedan">Sedan</option>
                         <option value="suv">SUV</option>
                         <option value="luxury">Luxury car</option>
+                        <option value="mpv">MPV</option>
                         <option value="traveller">Traveller</option>
                       </select>
                     </div>
