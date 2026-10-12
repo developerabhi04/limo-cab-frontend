@@ -173,7 +173,7 @@ img {
 }
 
 ::selection {
-  background: #c9a24b;
+  background: #FF6600;
   color: #ffffff;
 }
 
@@ -186,6 +186,6 @@ img {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #c9a24b;
+  background: #FF6600;
   border-radius: 999px;
 }

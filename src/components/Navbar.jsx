@@ -41,7 +41,7 @@ export default function Navbar() {
           <motion.a
             whileHover={{ scale: 1.05 }}
             href="tel:+918383898994"
-            className="ml-auto flex items-center gap-2 font-semibold text-brand-gold transition hover:text-brand-gold-light"
+            className="ml-auto flex items-center gap-2 font-semibold text-brand-[#FF6600] transition hover:text-brand-[#FF6600]/80"
           >
             <Phone size={14} />
             +91 8383 8989 94
