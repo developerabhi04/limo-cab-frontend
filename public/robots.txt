@@ -6,4 +6,4 @@ Disallow: /admin/
 Disallow: /leave-review
 Disallow: /leave-review/
 
-Sitemap: https://YOUR_FRONTEND_DOMAIN.com/sitemap.xml
+Sitemap: https://limocabservice.com/sitemap.xml
