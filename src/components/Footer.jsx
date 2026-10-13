@@ -93,6 +93,15 @@ export default function Footer() {
               </span>
               <span className="pt-1.5">+91 9711 411 542</span>
             </a>
+            <a
+              href="tel:+918383898994"
+              className="group flex items-start gap-3 transition hover:text-brand-gold"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/5 text-brand-gold transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
+                <Phone size={15} />
+              </span>
+              <span className="pt-1.5">+91 8383 898 994</span>
+            </a>
 
             <a
               href="mailto:limocabservice42@gmail.com"
