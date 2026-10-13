@@ -69,7 +69,7 @@ export const cars = [
     price: 18,
     rating: "4.8",
     image:
-      "https://swarajya.gumlet.io/swarajya/2018-09/9c8335ab-9e86-4f52-92b6-625fd12332cf/28f1af45_af6b_4adc_9022_d75d0f840159.jpg?w=1200&h=675&auto=format%2Ccompress&fit=max&enlarge=true",
+      "https://res.cloudinary.com/sg4ddlhz/image/upload/v1791821361/WhatsApp_Image_2026-10-11_at_10.44.39_AM.jpg",
     description:
       "A spacious premium sedan for business travel, longer airport transfers and comfortable city journeys.",
     features: [
@@ -89,7 +89,7 @@ export const cars = [
     price: 19,
     rating: "4.8",
     image:
-      "https://images.unsplash.com/photo-1550355291-bbee04a92027?auto=format&fit=crop&w=1000&q=85",
+      "https://res.cloudinary.com/sg4ddlhz/image/upload/v1791821359/WhatsApp_Image_2026-10-11_at_10.44.37_AM_1.jpg",
     description:
       "An executive sedan with a comfortable cabin, ideal for professional travel and airport transfers.",
     features: [
