@@ -46,12 +46,12 @@ export default function CarCard({ car }) {
               <p className="mt-1 text-sm text-slate-500">{car.category}</p>
             </div>
 
-            <div className="text-right">
+            {/* <div className="text-right">
               <p className="text-lg font-extrabold text-brand-orange">
                 ₹{car.price}
               </p>
               <p className="text-xs text-slate-400">per km</p>
-            </div>
+            </div> */}
           </div>
 
           <div className="mt-5 flex flex-wrap gap-4 border-y border-slate-100 py-4 text-sm text-slate-500">
