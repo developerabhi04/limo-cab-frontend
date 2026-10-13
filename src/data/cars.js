@@ -40,26 +40,6 @@ export const cars = [
     ],
   },
   {
-    id: "hyundai-aura",
-    name: "Hyundai Aura",
-    category: "City Sedan",
-    type: "sedan",
-    seats: 4,
-    bags: 2,
-    price: 15,
-    rating: "4.7",
-    image:
-      "https://st.perplexity.ai/estatic/0b226c450798410ac541646c86ec31afd840e5beab817a5d84fa821e7db61981ec84c3b4a3f072a7a2e1899c9fb06c6e49c83ab7983155c3aa31380625755137f3d6fe240dff407d5a65e1b70c17601a477a7269b6d5effb539653c49102c6a2e6d0af23f2061d80d861797c342b07be",
-    description:
-      "A practical city sedan with comfortable seating for office commutes, local travel and airport drops.",
-    features: [
-      "Air Conditioning",
-      "Clean Interior",
-      "Phone Charger",
-      "Professional Driver",
-    ],
-  },
-  {
     id: "maruti-ciaz",
     name: "Maruti Ciaz",
     category: "Premium Sedan",
