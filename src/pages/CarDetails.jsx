@@ -176,9 +176,9 @@ export default function CarDetails() {
                 </span>
               </div>
 
-              <p className="mt-8 text-3xl font-extrabold text-brand-gold">
+              {/* <p className="mt-8 text-3xl font-extrabold text-brand-gold">
                 ₹{car.price}/km
-              </p>
+              </p> */}
 
               <Button
                 to={`/booking?car=${encodeURIComponent(car.id)}`}
