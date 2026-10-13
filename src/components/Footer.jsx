@@ -125,7 +125,7 @@ export default function Footer() {
 
       <div className="border-t border-white/10">
         <div className="container-page flex flex-col justify-between gap-3 py-5 text-xs text-slate-500 sm:flex-row">
-          <p>© 2026 Arani Software Solutions. All rights reserved.</p>
+          <p>© 2026 <a href="https://www.arani-soft.solutions" className="hover:text-brand-gold" target="_blank" rel="noopener noreferrer">Arani Software Solutions</a>. All rights reserved.</p>
           <div className="flex gap-4">
             <Link to="/contact" className="transition hover:text-brand-gold">
               Privacy Policy
