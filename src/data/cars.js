@@ -9,7 +9,7 @@ export const cars = [
     price: 14,
     rating: "4.8",
     image:
-      "https://www.cabserviceshyderabad.com/images/about-cab.png",
+      "https://res.cloudinary.com/sg4ddlhz/image/upload/v1791821360/WhatsApp_Image_2026-10-11_at_10.44.32_AM_1.jpg",
     description:
       "A comfortable and economical sedan for airport rides, city travel and daily office commutes.",
     features: [
@@ -29,7 +29,7 @@ export const cars = [
     price: 15,
     rating: "4.7",
     image:
-      "https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/bc78e788-129f-53ef-8655-4e1660c38b35/90d2735a-52ca-50f1-8d55-01b49ec303c1.jpg",
+      "https://res.cloudinary.com/sg4ddlhz/image/upload/v1791821362/WhatsApp_Image_2026-10-11_at_10.44.34_AM_2.jpg",
     description:
       "A refined compact sedan suitable for city travel, airport transfers and comfortable daily rides.",
     features: [

@@ -171,14 +171,14 @@ export default function Contact() {
                         Call us
                       </span>
                       <span className="mt-1 block font-bold">
-                        +91 9711 411 542
+                        +91 9711 411 542 || +91 8383 8989 94
                       </span>
                     </span>
                   </motion.a>
 
                   <motion.a
                     whileHover={{ x: 4 }}
-                    href="mailto:limocabservice@gmail.com"
+                    href="mailto:limocabservice42@gmail.com"
                     className="group flex gap-4 transition hover:text-brand-gold"
                   >
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/5 text-brand-gold transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
