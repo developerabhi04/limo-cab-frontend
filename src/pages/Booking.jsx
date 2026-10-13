@@ -1021,9 +1021,9 @@ export default function Booking() {
                                       </p>
                                     </div>
 
-                                    <p className="whitespace-nowrap font-extrabold text-brand-gold">
+                                    {/* <p className="whitespace-nowrap font-extrabold text-brand-gold">
                                       ₹{car.price}/km
-                                    </p>
+                                    </p> */}
                                   </div>
 
                                   <div className="mt-4 flex gap-4 border-t border-slate-100 pt-3 text-xs text-slate-500">
