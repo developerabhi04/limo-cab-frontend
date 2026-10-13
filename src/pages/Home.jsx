@@ -14,7 +14,7 @@ import { motion, useMotionValue, useTransform, useScroll } from "framer-motion";
 import { useRef } from "react";
 import AnimatedCounter from "../components/AnimatedCounter";
 import Button from "../components/Button";
-import ReviewsSection from "../components/ReviewsSection";
+// import ReviewsSection from "../components/ReviewsSection";
 import SearchBox from "../components/SearchBox";
 import SectionTitle from "../components/SectionTitle";
 import Seo from "../components/Seo";
@@ -429,7 +429,7 @@ export default function Home() {
 
       <OurPartners />
 
-      <ReviewsSection />
+      {/* <ReviewsSection /> */}
 
       <RoadBanner />
 
