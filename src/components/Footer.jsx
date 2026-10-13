@@ -85,23 +85,23 @@ export default function Footer() {
           </h3>
           <div className="flex flex-col gap-4 text-sm">
             <a
-              href="tel:+918383898994"
+              href="tel:+919711411542"
               className="group flex items-start gap-3 transition hover:text-brand-gold"
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/5 text-brand-gold transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
                 <Phone size={15} />
               </span>
-              <span className="pt-1.5">+91 8383 8989 94</span>
+              <span className="pt-1.5">+91 9711 411 542</span>
             </a>
 
             <a
-              href="mailto:info@limocabservices.com"
+              href="mailto:limocabservice42@gmail.com"
               className="group flex items-start gap-3 transition hover:text-brand-gold"
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/5 text-brand-gold transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
                 <Mail size={15} />
               </span>
-              <span className="pt-1.5">info@limocabservices.com</span>
+              <span className="pt-1.5">limocabservice42@gmail.com</span>
             </a>
 
             <span className="flex items-start gap-3">
