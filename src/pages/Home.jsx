@@ -10,16 +10,21 @@ import {
   Users,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { motion, useMotionValue, useTransform, useScroll } from "framer-motion";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import { useRef } from "react";
-import AnimatedCounter from "../components/AnimatedCounter";
+
 import Button from "../components/Button";
 import ReviewsSection from "../components/ReviewsSection";
 import SearchBox from "../components/SearchBox";
 import SectionTitle from "../components/SectionTitle";
 import Seo from "../components/Seo";
 import TiltCard from "../components/TiltCard";
-import { cars } from "../data/cars";
 import BlogPreview from "../components/BlogPreview";
 import Gallery from "../components/Gallery";
 import { OurPartners } from "../components/OurPartners";
@@ -27,91 +32,186 @@ import PopularRoutes from "../components/PopularRoutes";
 import RoadBanner from "../components/RoadBanner";
 import BottomContactCards from "../components/BottomContactCards";
 
+import { cars } from "../data/cars";
+
+const HERO_BACKGROUND_IMAGE =
+  "https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=2000&q=80";
+
+const HERO_VEHICLE_IMAGE =
+  "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRf1sazDwRMW4L_2T79rN52vz4gWrRsqOzKhkDBsLp94u6vX_gdhU0Fd0D4&s=10";
+
 const services = [
   {
     icon: Plane,
     title: "Airport Transfers",
-    text: "On-time pickup and drop service for a stress-free airport journey.",
+    text: "Share your flight schedule and pickup details to plan an airport transfer.",
   },
   {
     icon: BriefcaseBusiness,
     title: "Corporate Travel",
-    text: "Professional transportation for employees, guests and executives.",
+    text: "Discuss transportation requirements for employees, guests and business journeys.",
   },
   {
     icon: Map,
     title: "Outstation Trips",
-    text: "Comfortable one-way and round-trip travel across North India.",
+    text: "Request a quote for a one-way journey or a planned return itinerary.",
   },
   {
     icon: Users,
     title: "Events & Groups",
-    text: "Reliable vehicles for weddings, events, tours and group travel.",
+    text: "Share your group size, luggage needs and schedule for a suitable vehicle enquiry.",
   },
 ];
 
 const reasons = [
-  "Professional and verified drivers",
-  "Clean and well-maintained vehicles",
-  "Transparent pricing with no surprises",
-  "24/7 customer support",
+  "Discuss vehicle options before booking",
+  "Share passenger and luggage requirements",
+  "Request a fare estimate before confirmation",
+  "Plan pickup and return arrangements",
 ];
 
-const stats = [
-  { value: 25000, suffix: "+", label: "Rides completed" },
-  { value: 178, suffix: "", label: "Awards received" },
-  { value: 76000, suffix: "+", label: "Social mentions" },
-  { value: 4.9, suffix: "★", label: "Average rating", isDecimal: true },
+const serviceCategories = [
+  {
+    icon: Plane,
+    title: "Airport Transfers",
+    description: "Plan your airport pickup or drop.",
+  },
+  {
+    icon: BriefcaseBusiness,
+    title: "Corporate Travel",
+    description: "Discuss employee and business transport.",
+  },
+  {
+    icon: Map,
+    title: "Outstation Trips",
+    description: "Request a quote for your journey.",
+  },
+  {
+    icon: Users,
+    title: "Group Travel",
+    description: "Share passenger and luggage requirements.",
+  },
+];
+
+const travelFeatures = [
+  {
+    icon: ShieldCheck,
+    title: "Journey Planning",
+    text: "Share your pickup, destination and timing requirements with our team.",
+  },
+  {
+    icon: Clock3,
+    title: "Scheduled Pickups",
+    text: "Discuss your preferred pickup time and any required arrival time.",
+  },
+  {
+    icon: BadgeIndianRupee,
+    title: "Fare Estimates",
+    text: "Request a price breakdown before confirming your booking.",
+  },
+  {
+    icon: Users,
+    title: "Vehicle Options",
+    text: "Tell us your passenger count and luggage needs to check suitable options.",
+  },
 ];
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 30 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
+  hidden: {
+    opacity: 0,
+    y: 24,
+  },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.5,
+      ease: "easeOut",
+    },
+  },
 };
 
 const staggerContainer = {
   hidden: {},
   show: {
-    transition: { staggerChildren: 0.12 },
+    transition: {
+      staggerChildren: 0.1,
+    },
   },
 };
 
-/* 3D floating hero image that tilts with the mouse */
-function HeroImage() {
+function HeroImage({ reducedMotion }) {
   const wrapperRef = useRef(null);
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const rotateX = useTransform(my, [-50, 50], [12, -12]);
-  const rotateY = useTransform(mx, [-50, 50], [-12, 12]);
 
-  const handleMove = (e) => {
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  const rotateX = useTransform(mouseY, [-50, 50], [8, -8]);
+  const rotateY = useTransform(mouseX, [-50, 50], [-8, 8]);
+
+  function handlePointerMove(event) {
+    if (
+      reducedMotion ||
+      event.pointerType !== "mouse" ||
+      !wrapperRef.current
+    ) {
+      return;
+    }
+
     const rect = wrapperRef.current.getBoundingClientRect();
-    mx.set(((e.clientX - rect.left) / rect.width) * 100 - 50);
-    my.set(((e.clientY - rect.top) / rect.height) * 100 - 50);
-  };
 
-  const reset = () => {
-    mx.set(0);
-    my.set(0);
-  };
+    if (!rect.width || !rect.height) {
+      return;
+    }
+
+    mouseX.set(
+      ((event.clientX - rect.left) / rect.width) * 100 - 50
+    );
+
+    mouseY.set(
+      ((event.clientY - rect.top) / rect.height) * 100 - 50
+    );
+  }
+
+  function resetTilt() {
+    mouseX.set(0);
+    mouseY.set(0);
+  }
 
   return (
-    <div className="hidden lg:block" style={{ perspective: 1200 }}>
+    <div
+      className="hidden lg:block"
+      style={{ perspective: 1200 }}
+    >
       <motion.div
         ref={wrapperRef}
-        onMouseMove={handleMove}
-        onMouseLeave={reset}
-        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        initial={{ opacity: 0, x: 60 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={resetTilt}
+        onPointerCancel={resetTilt}
+        style={
+          reducedMotion
+            ? undefined
+            : {
+              rotateX,
+              rotateY,
+              transformStyle: "preserve-3d",
+            }
+        }
+        initial={false}
         className="ml-auto max-w-md rounded-[2rem] border border-white/20 bg-white/10 p-3 shadow-2xl shadow-black/40 backdrop-blur"
       >
         <img
-          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRf1sazDwRMW4L_2T79rN52vz4gWrRsqOzKhkDBsLp94u6vX_gdhU0Fd0D4&s=10"
-          alt="Premium Toyota Innova"
+          src={HERO_VEHICLE_IMAGE}
+          alt="Toyota Innova vehicle"
+          width={600}
+          height={750}
+          decoding="async"
           className="h-[450px] w-full rounded-[1.5rem] object-cover"
-          style={{ transform: "translateZ(30px)" }}
+          style={
+            reducedMotion
+              ? undefined
+              : { transform: "translateZ(24px)" }
+          }
         />
       </motion.div>
     </div>
@@ -120,106 +220,160 @@ function HeroImage() {
 
 export default function Home() {
   const heroRef = useRef(null);
+  const prefersReducedMotion = useReducedMotion();
+  const reducedMotion = Boolean(prefersReducedMotion);
+
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"],
   });
-  const blobY = useTransform(scrollYProgress, [0, 1], [0, 120]);
+
+  const blobY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    [0, 120]
+  );
+
+  const revealProps = reducedMotion
+    ? { initial: false }
+    : {
+      initial: "hidden",
+      whileInView: "show",
+      viewport: {
+        once: true,
+        amount: 0.15,
+      },
+      variants: staggerContainer,
+    };
 
   return (
     <>
       <Seo
-        title="Premium-Cab & Car Rental Service in Delhi NCR"
-        description="Book reliable local rides, airport transfers, corporate travel and outstation cabs in Delhi NCR with Limo Cab Service. Professional drivers, transparent pricing, 24/7 availability."
-        keywords="cab service Delhi NCR, car rental Gurugram, airport taxi, outstation cabs, corporate cab service"
+        title="Gurugram & Delhi NCR Taxi | Limo Cab Service"
+        description="Book LimoCab for airport transfers, local rides, corporate travel and outstation taxi journeys in Gurugram and Delhi NCR. Request a fare estimate."
         path="/"
       />
 
+      {/* Hero */}
       <section
         ref={heroRef}
+        aria-labelledby="home-heading"
         className="relative overflow-visible bg-brand-navy"
       >
-        {/* Background photo */}
-        <div className="absolute inset-0">
+        {/* Decorative background */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
           <img
-            src="https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=2000&q=80"
-            alt="Premium cab ready for a journey"
+            src={HERO_BACKGROUND_IMAGE}
+            alt=""
             className="h-full w-full object-cover"
             fetchPriority="high"
             decoding="async"
           />
 
-          {/* Gradient overlay for readability + brand color */}
           <div className="absolute inset-0 bg-gradient-to-r from-brand-navy via-brand-navy/90 to-brand-navy/50" />
+
           <div className="absolute inset-0 bg-gradient-to-t from-brand-navy via-transparent to-transparent" />
         </div>
 
-        {/* Decorative glow blobs */}
-        <motion.div
-          style={{ y: blobY }}
-          className="pointer-events-none absolute -left-20 top-10 h-72 w-72 rounded-full bg-brand-orange/30 blur-3xl"
-        />
-        <motion.div
-          style={{ y: blobY }}
-          className="pointer-events-none absolute right-0 top-1/3 h-96 w-96 rounded-full bg-orange-400/20 blur-3xl"
-        />
-        <div className="pointer-events-none absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-white/10 blur-3xl animate-blob" />
-
-        <div className="container-page relative z-10 grid min-h-[620px] items-center gap-10 py-16 sm:min-h-[680px] sm:py-20 lg:min-h-[680px] lg:grid-cols-[1.05fr_.95fr] lg:gap-12">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
-            className="max-w-2xl text-white"
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.15, duration: 0.5 }}
-              className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-orange-200 backdrop-blur-sm"
-            >
-              <span className="h-2 w-2 animate-pulse rounded-full bg-brand-orange" />
-              Premium cab service in Delhi NCR
-            </motion.div>
+            style={reducedMotion ? undefined : { y: blobY }}
+            className="absolute -left-20 top-10 h-72 w-72 rounded-full bg-brand-orange/30 blur-3xl"
+          />
 
-            <h1 className="max-w-2xl text-4xl font-extrabold leading-[1.12] sm:text-5xl md:text-6xl">
-              Your journey,
+          <motion.div
+            style={reducedMotion ? undefined : { y: blobY }}
+            className="absolute right-0 top-1/3 h-96 w-96 rounded-full bg-orange-400/20 blur-3xl"
+          />
+
+          <div className="absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+        </div>
+
+        <div className="container-page relative z-10 grid min-h-[620px] items-center gap-10 py-16 sm:min-h-[680px] sm:py-20 lg:grid-cols-[1.05fr_.95fr] lg:gap-12">
+          {/* Main text is visible without an entrance animation */}
+          <div className="max-w-2xl text-white">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-orange-200 backdrop-blur-sm">
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 rounded-full bg-brand-orange"
+              />
+
+              Cab bookings in Delhi NCR
+            </div>
+
+            <h1
+              id="home-heading"
+              className="max-w-2xl text-4xl font-extrabold leading-[1.12] sm:text-5xl md:text-6xl"
+            >
+              Cab Service in Gurugram
+
               <span className="block bg-gradient-to-r from-brand-orange via-orange-400 to-orange-300 bg-clip-text text-transparent">
-                our responsibility.
+                &amp; Delhi NCR
               </span>
             </h1>
 
-            <p className="mt-6 max-w-xl text-base leading-8 text-slate-200 sm:text-lg">
-              Book reliable local rides, airport transfers and outstation cabs
-              with professional drivers and transparent pricing.
+            <p className="mt-4 text-lg font-semibold text-orange-200">
+              Your journey, our responsibility.
+            </p>
+
+            <p className="mt-5 max-w-xl text-base leading-8 text-slate-200 sm:text-lg">
+              Request airport transfers, local rides, corporate travel
+              and outstation cab bookings with LimoCab. Share your
+              pickup location, destination and travel date to check
+              vehicle availability and receive a fare estimate.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button to="/booking" className="shadow-xl shadow-orange-500/30">
+              <Button
+                to="/booking"
+                className="shadow-xl shadow-orange-500/30"
+              >
                 Book a Cab
+                <ArrowRight size={18} aria-hidden="true" />
               </Button>
+
               <Button to="/fleet" variant="secondary">
                 Explore Fleet
               </Button>
             </div>
 
-            <div className="mt-8 grid grid-cols-1 gap-4 text-sm text-slate-200 min-[420px]:grid-cols-3 min-[420px]:gap-3 sm:mt-10 sm:gap-6">
-              <span className="flex items-center gap-2">
-                <ShieldCheck className="text-orange-300" size={19} />
-                Safe rides
-              </span>
-              <span className="flex items-center gap-2">
-                <Clock3 className="text-orange-300" size={19} />
-                Available 24/7
-              </span>
-              <span className="flex items-center gap-2">
-                <BadgeIndianRupee className="text-orange-300" size={19} />
-                Fair pricing
-              </span>
-            </div>
-          </motion.div>
+            <ul className="mt-8 grid grid-cols-1 gap-4 text-sm text-slate-200 min-[420px]:grid-cols-3 min-[420px]:gap-3 sm:mt-10 sm:gap-6">
+              <li className="flex items-center gap-2">
+                <ShieldCheck
+                  size={19}
+                  aria-hidden="true"
+                  className="shrink-0 text-orange-300"
+                />
+                Journey planning
+              </li>
 
-          <HeroImage />
+              <li className="flex items-center gap-2">
+                <Clock3
+                  size={19}
+                  aria-hidden="true"
+                  className="shrink-0 text-orange-300"
+                />
+                Scheduled rides
+              </li>
+
+              <li className="flex items-center gap-2">
+                <BadgeIndianRupee
+                  size={19}
+                  aria-hidden="true"
+                  className="shrink-0 text-orange-300"
+                />
+                Fare estimates
+              </li>
+            </ul>
+          </div>
+
+          <HeroImage reducedMotion={reducedMotion} />
         </div>
 
         <div className="container-page relative z-20 -mb-32 sm:-mb-24 lg:-mb-20">
@@ -227,79 +381,74 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Service navigation and travel features */}
       <section className="section-space pt-48 sm:pt-40 lg:pt-36">
         <div className="container-page">
-          <motion.div
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.3 }}
-            variants={staggerContainer}
-            className="mb-12 grid grid-cols-2 gap-6 rounded-3xl bg-brand-navy p-6 text-white sm:grid-cols-4 sm:p-10"
+          {/* One grid only */}
+          <nav
+            aria-label="Cab service categories"
+            className="mb-12 grid grid-cols-1 gap-5 rounded-3xl bg-brand-navy p-6 text-white min-[420px]:grid-cols-2 sm:p-10 lg:grid-cols-4"
           >
-            {stats.map((stat) => (
-              <motion.div key={stat.label} variants={fadeUp} className="text-center">
-                <p className="text-3xl font-extrabold text-brand-orange sm:text-4xl">
-                  {stat.isDecimal ? (
-                    <>
-                      {stat.value}
-                      {stat.suffix}
-                    </>
-                  ) : (
-                    <AnimatedCounter target={stat.value} suffix={stat.suffix} />
-                  )}
-                </p>
-                <p className="mt-2 text-xs text-slate-300 sm:text-sm">
-                  {stat.label}
-                </p>
-              </motion.div>
-            ))}
-          </motion.div>
+            {serviceCategories.map((category) => {
+              const Icon = category.icon;
+
+              return (
+                <Link
+                  key={category.title}
+                  to="/services"
+                  className="rounded-2xl border border-white/10 bg-white/5 p-5 transition hover:border-brand-orange/50 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
+                >
+                  <Icon
+                    size={25}
+                    aria-hidden="true"
+                    className="text-brand-orange"
+                  />
+
+                  <h2 className="mt-4 text-base font-extrabold">
+                    {category.title}
+                  </h2>
+
+                  <p className="mt-2 text-sm leading-6 text-slate-300">
+                    {category.description}
+                  </p>
+
+                  <span className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-orange-200">
+                    Explore services
+
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </span>
+                </Link>
+              );
+            })}
+          </nav>
 
           <SectionTitle
-            eyebrow="Why choose us"
-            title="Travel with comfort and confidence"
-            description="From a quick airport transfer to a long outstation journey, we make every ride easy to book and comfortable to complete."
+            eyebrow="Plan your ride"
+            title="Travel arrangements built around your journey"
+            description="Share your destination, schedule and travel requirements so our team can review your booking request."
           />
 
           <motion.div
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.2 }}
-            variants={staggerContainer}
+            {...revealProps}
             className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
           >
-            {[
-              {
-                icon: ShieldCheck,
-                title: "Trusted Drivers",
-                text: "Verified and professional drivers for every journey.",
-              },
-              {
-                icon: Clock3,
-                title: "Always On Time",
-                text: "Punctual pickup with live customer assistance.",
-              },
-              {
-                icon: BadgeIndianRupee,
-                title: "Clear Pricing",
-                text: "Know your estimated fare before confirming.",
-              },
-              {
-                icon: Users,
-                title: "Every Group",
-                text: "Cars and travellers for personal or business trips.",
-              },
-            ].map((item) => {
+            {travelFeatures.map((item) => {
               const Icon = item.icon;
 
               return (
-                <motion.div key={item.title} variants={fadeUp}>
-                  <TiltCard className="group p-6">
-                    <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-brand-orange transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
-                      <Icon size={24} />
+                <motion.div
+                  key={item.title}
+                  variants={reducedMotion ? undefined : fadeUp}
+                >
+                  <TiltCard className="group h-full p-6">
+                    <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-brand-orange">
+                      <Icon size={24} aria-hidden="true" />
                     </div>
 
-                    <h3 className="text-lg font-extrabold">{item.title}</h3>
+                    <h3 className="text-lg font-extrabold">
+                      {item.title}
+                    </h3>
+
                     <p className="mt-3 text-sm leading-6 text-slate-500">
                       {item.text}
                     </p>
@@ -311,43 +460,51 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="bg-brand-cream section-space">
+      {/* Services */}
+      <section className="section-space bg-brand-cream">
         <div className="container-page">
           <SectionTitle
             eyebrow="Our services"
-            title="Everything you need for a better journey"
-            description="Choose a service designed around your destination, schedule and travel requirements."
+            title="Local, airport and outstation cab bookings"
+            description="Explore travel options for personal journeys, business requirements and group itineraries."
           />
 
           <motion.div
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.2 }}
-            variants={staggerContainer}
+            {...revealProps}
             className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
           >
             {services.map((service) => {
               const Icon = service.icon;
 
               return (
-                <motion.div key={service.title} variants={fadeUp}>
-                  <TiltCard className="group shadow-sm">
-                    <Link to="/services" className="block p-6">
-                      <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-orange to-orange-500 text-white shadow-lg shadow-orange-200 transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110">
-                        <Icon size={27} />
+                <motion.div
+                  key={service.title}
+                  variants={reducedMotion ? undefined : fadeUp}
+                >
+                  <TiltCard className="group h-full shadow-sm">
+                    <Link
+                      to="/services"
+                      className="block h-full p-6"
+                    >
+                      <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-orange to-orange-500 text-white shadow-lg shadow-orange-200">
+                        <Icon size={27} aria-hidden="true" />
                       </div>
 
-                      <h3 className="text-lg font-extrabold">{service.title}</h3>
+                      <h3 className="text-lg font-extrabold">
+                        {service.title}
+                      </h3>
 
                       <p className="mt-3 text-sm leading-6 text-slate-500">
                         {service.text}
                       </p>
 
                       <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-brand-orange">
-                        Learn more
+                        Explore {service.title.toLowerCase()}
+
                         <ArrowRight
                           size={17}
-                          className="transition group-hover:translate-x-1"
+                          aria-hidden="true"
+                          className="shrink-0"
                         />
                       </span>
                     </Link>
@@ -359,72 +516,89 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Fleet */}
       <section className="section-space">
         <div className="container-page grid items-center gap-12 lg:grid-cols-2">
-          <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
-          >
+          <div>
             <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.2em] text-brand-orange">
               Explore our fleet
             </p>
 
             <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-              The right car for every kind of trip
+              Find a vehicle for your travel requirements
             </h2>
 
             <p className="mt-5 leading-8 text-slate-500">
-              Select an economical sedan, a spacious SUV, a group traveller or a
-              premium executive car. Our fleet is maintained for a clean and
-              comfortable experience.
+              Browse the listed vehicles and tell us about your
+              passenger count, luggage and journey. Our team can
+              check availability for your preferred travel date.
             </p>
 
             <ul className="mt-7 space-y-3">
               {reasons.map((reason) => (
                 <li
                   key={reason}
-                  className="flex items-center gap-3 text-sm font-semibold text-slate-700"
+                  className="flex items-start gap-3 text-sm font-semibold leading-6 text-slate-700"
                 >
-                  <CheckCircle2 size={19} className="text-brand-orange" />
-                  {reason}
+                  <CheckCircle2
+                    size={19}
+                    aria-hidden="true"
+                    className="mt-0.5 shrink-0 text-brand-orange"
+                  />
+
+                  <span>{reason}</span>
                 </li>
               ))}
             </ul>
 
             <Button to="/fleet" className="mt-8">
               View all vehicles
-              <ArrowRight size={18} />
+              <ArrowRight size={18} aria-hidden="true" />
             </Button>
-          </motion.div>
+          </div>
 
           <motion.div
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.2 }}
-            variants={staggerContainer}
+            {...revealProps}
             className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2"
           >
             {cars.slice(0, 4).map((car) => (
               <motion.div
                 key={car.id}
-                variants={fadeUp}
-                whileHover={{ scale: 1.04, rotate: -1 }}
-                transition={{ type: "spring", stiffness: 250, damping: 18 }}
-                className="group overflow-hidden rounded-2xl shadow-sm hover:shadow-xl"
+                variants={reducedMotion ? undefined : fadeUp}
+                className="group overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm"
               >
-                <img
-                  src={car.image}
-                  alt={car.name}
-                  className="h-52 w-full object-cover transition-transform duration-500 group-hover:scale-110 min-[420px]:h-44 sm:h-56"
-                />
+                <Link
+                  to="/fleet"
+                  aria-label={`Explore vehicle options including ${car.name}`}
+                  className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-orange"
+                >
+                  <img
+                    src={car.image}
+                    alt={car.name}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-52 w-full object-cover min-[420px]:h-44 sm:h-56"
+                  />
+
+                  <div className="flex items-center justify-between gap-3 p-4">
+                    <p className="text-sm font-bold text-brand-navy">
+                      {car.name}
+                    </p>
+
+                    <ArrowRight
+                      size={17}
+                      aria-hidden="true"
+                      className="shrink-0 text-brand-orange"
+                    />
+                  </div>
+                </Link>
               </motion.div>
             ))}
           </motion.div>
         </div>
       </section>
 
+      {/* Existing homepage components */}
       <Gallery limit={5} />
 
       <OurPartners />
@@ -439,45 +613,53 @@ export default function Home() {
 
       <BlogPreview />
 
-      <section className="relative overflow-hidden bg-brand-navy section-space text-white">
+      {/* Final booking action */}
+      <section className="section-space relative overflow-hidden bg-brand-navy text-white">
         <motion.div
-          animate={{ scale: [1, 1.15, 1] }}
-          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+          aria-hidden="true"
+          animate={
+            reducedMotion
+              ? undefined
+              : { scale: [1, 1.15, 1] }
+          }
+          transition={{
+            duration: 6,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
           className="pointer-events-none absolute -right-10 top-0 h-64 w-64 rounded-full bg-brand-orange/20 blur-3xl"
         />
 
         <div className="container-page relative z-10 grid items-center gap-8 lg:grid-cols-[1fr_auto]">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.6 }}
-          >
+          <div>
             <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.2em] text-orange-300">
-              Ready when you are
+              Plan your next journey
             </p>
 
             <h2 className="text-3xl font-extrabold sm:text-4xl">
-              Need a cab today?
+              Need a cab?
             </h2>
 
             <p className="mt-4 max-w-xl leading-7 text-slate-300">
-              Schedule your ride in minutes and let our professional team take
-              care of the rest.
+              Send your pickup location, destination and travel date.
+              Our team will review your request and discuss vehicle
+              availability and the estimated fare.
             </p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-          >
-            <Button to="/booking" className="shadow-xl shadow-orange-500/30">
+          <div className="flex flex-wrap gap-3">
+            <Button
+              to="/booking"
+              className="shadow-xl shadow-orange-500/30"
+            >
               Start booking
-              <ArrowRight size={18} />
+              <ArrowRight size={18} aria-hidden="true" />
             </Button>
-          </motion.div>
+
+            <Button to="/contact" variant="secondary">
+              Contact us
+            </Button>
+          </div>
         </div>
       </section>
     </>
