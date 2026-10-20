@@ -618,3 +618,210 @@ if (delhiGroup) {
 
     delhiGroup.routes.push(...additionalRoutes);
 }
+
+
+
+// Additional destinations for the existing Gurugram and Noida groups.
+// Publish only routes your operations team actually serves.
+
+const NEARBY_DESTINATION_DETAILS = [
+    {
+        city: "Meerut",
+        slug: "meerut",
+        purpose:
+            "Plan your journey around a family visit, appointment or business meeting.",
+        planningNote:
+            "Provide the required arrival time and your complete destination address. If you need a return journey after an appointment, mention whether the return time is fixed or uncertain.",
+    },
+    {
+        city: "Panipat",
+        slug: "panipat",
+        purpose:
+            "Request a cab for a personal visit, work trip or planned return journey.",
+        planningNote:
+            "List any additional passenger pickups or destination stops before requesting a quote. Ask whether waiting time and the return journey are included in the estimate.",
+    },
+    {
+        city: "Karnal",
+        slug: "karnal",
+        purpose:
+            "Share your travel schedule for a meeting, event or family journey.",
+        planningNote:
+            "Include the event or meeting time, passenger count and luggage requirements. Confirm whether you need a direct drop, a waiting vehicle or a separately scheduled return pickup.",
+    },
+    {
+        city: "Kurukshetra",
+        slug: "kurukshetra",
+        purpose:
+            "Request a journey tailored to your family's visit schedule and preferred stops.",
+        planningNote:
+            "Share the complete list of planned stops rather than only the city name. Mention break preferences and any accessibility requirements when discussing the vehicle arrangement.",
+    },
+    {
+        city: "Mathura",
+        slug: "mathura",
+        purpose:
+            "Plan a direct transfer or discuss a visit itinerary with your booking enquiry.",
+        planningNote:
+            "If you also want to visit Vrindavan, include it in the original itinerary. Confirm parking, waiting arrangements and the return schedule rather than assuming additional visits are included.",
+    },
+    {
+        city: "Vrindavan",
+        slug: "vrindavan",
+        purpose:
+            "Share your accommodation or first meeting point when requesting a cab.",
+        planningNote:
+            "Discuss pickup points between visits and provide your intended return date. If Mathura is part of the trip, request it explicitly so the full itinerary can be reviewed.",
+    },
+    {
+        city: "Aligarh",
+        slug: "aligarh",
+        purpose:
+            "Request transport for an appointment, family visit or work-related journey.",
+        planningNote:
+            "Provide the exact destination and any entrance or meeting-point instructions. For a return trip, clarify whether the driver should wait or collect you at an agreed later time.",
+    },
+    {
+        city: "Alwar",
+        slug: "alwar",
+        purpose:
+            "Discuss a hotel transfer, personal visit or journey with additional stops.",
+        planningNote:
+            "Specify whether the request is a direct address drop or includes local travel after arrival. Send additional stops in advance so the team can review the complete itinerary.",
+    },
+    {
+        city: "Neemrana",
+        slug: "neemrana",
+        purpose:
+            "Request a transfer for a hotel stay, event or business visit.",
+        planningNote:
+            "Include your hotel, venue or workplace address and required arrival time. For an overnight stay, specify whether you need a one-way drop or a return pickup on another date.",
+    },
+    {
+        city: "Bharatpur",
+        slug: "bharatpur",
+        purpose:
+            "Plan your transfer around your accommodation, luggage and arrival requirements.",
+        planningNote:
+            "Mention additional luggage or equipment when requesting a vehicle. If you want to include Agra or another destination, ask for an estimate covering the complete journey.",
+    },
+    {
+        city: "Rohtak",
+        slug: "rohtak",
+        purpose:
+            "Share your schedule for an appointment, family visit or business trip.",
+        planningNote:
+            "Provide your preferred pickup time and any required arrival time. Confirm waiting charges and the arrangements for a return journey if your finish time may change.",
+    },
+    {
+        city: "Rewari",
+        slug: "rewari",
+        purpose:
+            "Request a cab for personal travel or a scheduled workplace visit.",
+        planningNote:
+            "Include workplace entry instructions or venue details where applicable. List additional passenger pickups before booking so the team can review stops and timing.",
+    },
+];
+
+const NEARBY_ROUTE_IMAGE =
+    "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1400&q=80";
+
+const ADDITIONAL_ORIGIN_SETTINGS = [
+    {
+        fromCity: "Gurugram",
+        slugPrefix: "gurugram",
+        pickupNote:
+            "For a Gurugram pickup, include the sector, building or society name, and the pickup entrance. Mention any additional collection points in the original request.",
+    },
+    {
+        fromCity: "Noida",
+        slugPrefix: "noida",
+        pickupNote:
+            "For a Noida pickup, include the sector, society or office name, and the pickup gate. If your actual pickup is in Greater Noida, state that address clearly.",
+    },
+];
+
+function appendNearbyOriginRoutes() {
+    const existingSlugs = new Set(
+        popularRouteGroups.flatMap((group) =>
+            group.routes.map((route) => route.slug)
+        )
+    );
+
+    for (const origin of ADDITIONAL_ORIGIN_SETTINGS) {
+        const group = popularRouteGroups.find(
+            (item) => item.fromCity === origin.fromCity
+        );
+
+        if (!group) {
+            continue;
+        }
+
+        for (const destination of NEARBY_DESTINATION_DETAILS) {
+            const slug =
+                `${origin.slugPrefix}-to-${destination.slug}-taxi`;
+
+            if (existingSlugs.has(slug)) {
+                continue;
+            }
+
+            const label =
+                `${origin.fromCity} to ${destination.city} Taxi`;
+
+            const intro =
+                `Request a ${origin.fromCity} to ${destination.city} taxi ` +
+                `with LimoCab. ${destination.purpose} ` +
+                "Share your travel details to check vehicle availability " +
+                "and request a fare estimate.";
+
+            group.routes.push({
+                slug,
+                label,
+
+                pickup: origin.fromCity,
+                drop: destination.city,
+
+                // Add estimates only after checking the actual road route.
+                distance: "",
+                duration: "",
+
+                heroImage: NEARBY_ROUTE_IMAGE,
+                imageAlt: "Vehicle travel illustration",
+
+                seoTitle:
+                    `${origin.fromCity} to ${destination.city} Taxi Booking`,
+
+                seoDescription:
+                    `Enquire about a ${origin.fromCity} to ` +
+                    `${destination.city} cab with LimoCab. ` +
+                    "Share your pickup address, travel date and passenger " +
+                    "details for availability and a fare estimate.",
+
+                intro,
+
+                highlights: [
+                    `${origin.fromCity} pickup enquiries`,
+                    `${destination.city} destination transfers`,
+                    "One-way or return-trip quote requests",
+                    "Passenger and luggage requirements reviewed",
+                ],
+
+                body: [
+                    `${origin.pickupNote} For your journey to ` +
+                    `${destination.city}, also provide the complete ` +
+                    "destination address and travel date.",
+
+                    destination.planningNote,
+
+                    "Before confirming the booking, request a fare breakdown. " +
+                    "Ask which tolls, parking charges, taxes, waiting charges " +
+                    "or driver allowances apply to your itinerary.",
+                ],
+            });
+
+            existingSlugs.add(slug);
+        }
+    }
+}
+
+appendNearbyOriginRoutes();
