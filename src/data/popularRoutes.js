@@ -387,3 +387,234 @@ export function getAllRouteSlugs() {
         group.routes.map((route) => route.slug)
     );
 }
+
+
+
+
+
+// Additional Delhi routes.
+// Confirm operational coverage before publishing.
+// Distances and durations are intentionally left blank.
+
+const ADDITIONAL_DELHI_ROUTES = [
+    {
+        city: "Meerut",
+        slug: "delhi-to-meerut-taxi",
+        intro:
+            "Request a Delhi to Meerut taxi for a family visit, appointment or business journey. Share your pickup address, destination and travel date with LimoCab to check availability.",
+        highlights: [
+            "Share your exact Meerut drop address",
+            "Request a one-way or return-trip quote",
+            "Discuss any appointment timing",
+        ],
+        body: [
+            "For a Delhi to Meerut cab request, include your Delhi pickup area and the complete destination address. This helps the team review the journey rather than quoting only between city centres.",
+            "If you are travelling for an appointment or meeting, provide the required arrival time. Ask the team to confirm a suitable departure time and any waiting charges before accepting the booking.",
+        ],
+    },
+    {
+        city: "Panipat",
+        slug: "delhi-to-panipat-taxi",
+        intro:
+            "Plan a Delhi to Panipat cab journey with a pickup location and travel schedule that suit your trip. Contact LimoCab for vehicle availability and a fare estimate.",
+        highlights: [
+            "Hotel, home or office pickup enquiries",
+            "Return-trip planning",
+            "Multiple-stop requirements reviewed",
+        ],
+        body: [
+            "When requesting a Delhi to Panipat taxi, mention whether your destination is a home, hotel, office or another address. Include the passenger count and luggage details when asking for a vehicle.",
+            "For trips involving more than one stop, share the complete itinerary before requesting a quote. Ask whether waiting time, additional stops and a return journey are included in the estimate.",
+        ],
+    },
+    {
+        city: "Karnal",
+        slug: "delhi-to-karnal-taxi",
+        intro:
+            "Request a Delhi to Karnal taxi for personal or business travel. Send your itinerary to LimoCab to discuss vehicle requirements, pickup timing and the estimated fare.",
+        highlights: [
+            "Individual and group travel enquiries",
+            "Meeting and event arrival planning",
+            "Luggage requirements considered",
+        ],
+        body: [
+            "A Delhi to Karnal booking request should include your pickup address, destination and preferred travel date. For group travel, provide the number of passengers and approximate luggage so vehicle suitability can be checked.",
+            "If your trip involves an event or meeting, mention its start and finish times. Confirm whether you need a drop only, a waiting vehicle or a separately scheduled return pickup.",
+        ],
+    },
+    {
+        city: "Kurukshetra",
+        slug: "delhi-to-kurukshetra-taxi",
+        intro:
+            "Enquire about a Delhi to Kurukshetra cab for a personal visit, family journey or planned itinerary. LimoCab can review your travel details and provide a booking estimate.",
+        highlights: [
+            "Family itinerary enquiries",
+            "Scheduled pickup requests",
+            "Stop and waiting-time discussions",
+        ],
+        body: [
+            "For a Delhi to Kurukshetra trip, list the places you intend to visit rather than providing only the city name. A clear itinerary helps establish whether the request is a direct transfer or a journey with several stops.",
+            "If travelling with children or older passengers, mention any break preferences and accessibility requirements. Confirm the vehicle arrangement and the treatment of waiting time before booking.",
+        ],
+    },
+    {
+        city: "Mathura",
+        slug: "delhi-to-mathura-taxi",
+        intro:
+            "Plan your Delhi to Mathura taxi request with LimoCab. Share your visit schedule, passenger details and return requirements to receive a suitable travel estimate.",
+        highlights: [
+            "Family and group booking enquiries",
+            "Mathura visit itinerary planning",
+            "Return timing discussed in advance",
+        ],
+        body: [
+            "When booking a Delhi to Mathura cab, provide the destination address and the places you plan to visit. If your itinerary includes Vrindavan, include it in the original request rather than assuming it is part of a direct Mathura drop.",
+            "Ask where the vehicle can pick you up after each visit and whether parking or waiting charges apply. For a same-day return, agree on the return schedule and any overtime conditions in advance.",
+        ],
+    },
+    {
+        city: "Vrindavan",
+        slug: "delhi-to-vrindavan-taxi",
+        intro:
+            "Request a Delhi to Vrindavan taxi for your planned visit. Share your pickup address, visit itinerary and return date with LimoCab to check availability and pricing.",
+        highlights: [
+            "Vrindavan-specific destination requests",
+            "Pickup and meeting-point coordination",
+            "Optional Mathura stop enquiries",
+        ],
+        body: [
+            "For a Delhi to Vrindavan cab enquiry, include your accommodation address or intended first stop. If you plan several visits, share the sequence and discuss practical pickup and meeting points with the team.",
+            "Mention whether you need a one-way transfer, a same-day return or travel on separate dates. A Mathura stop should be requested explicitly so it can be considered in the itinerary and fare.",
+        ],
+    },
+    {
+        city: "Aligarh",
+        slug: "delhi-to-aligarh-taxi",
+        intro:
+            "Enquire about a Delhi to Aligarh taxi for a family visit, appointment or work trip. LimoCab can review your pickup details and provide a vehicle availability update.",
+        highlights: [
+            "Appointment and visit timing",
+            "Exact destination-based estimates",
+            "Drop-only and return enquiries",
+        ],
+        body: [
+            "Include your complete Aligarh destination when requesting a taxi from Delhi. If travelling to an institution, office or appointment, provide the relevant entrance or meeting point where possible.",
+            "For a return trip, explain whether the driver should wait or collect you at a later scheduled time. Confirm how delays, extra stops and waiting are handled before the journey.",
+        ],
+    },
+    {
+        city: "Alwar",
+        slug: "delhi-to-alwar-taxi",
+        intro:
+            "Plan a Delhi to Alwar cab journey with LimoCab. Share your destination, dates and travel requirements to request a vehicle and a fare estimate.",
+        highlights: [
+            "Hotel and destination transfer enquiries",
+            "Personal itinerary review",
+            "Additional stops quoted on request",
+        ],
+        body: [
+            "A Delhi to Alwar transfer and a sightseeing itinerary may require different arrangements. State whether you need a direct hotel or address drop, or a vehicle for additional local travel.",
+            "Send any extra destination stops with your enquiry. Ask the team to confirm the total itinerary, vehicle availability and applicable charges rather than assuming local travel is included.",
+        ],
+    },
+    {
+        city: "Neemrana",
+        slug: "delhi-to-neemrana-taxi",
+        intro:
+            "Request a Delhi to Neemrana taxi for a hotel stay, event or business visit. Share your arrival requirements with LimoCab to discuss a suitable travel arrangement.",
+        highlights: [
+            "Hotel and event arrival requests",
+            "Business destination transfers",
+            "Separate return pickup enquiries",
+        ],
+        body: [
+            "For a Delhi to Neemrana booking, provide the hotel, event venue or business address along with your required arrival time. Mention luggage requirements if you are travelling for an overnight stay.",
+            "If the return date or event finish time is uncertain, discuss that before booking. Confirm whether the quote covers a one-way drop, a waiting vehicle or a return pickup on another date.",
+        ],
+    },
+    {
+        city: "Bharatpur",
+        slug: "delhi-to-bharatpur-taxi",
+        intro:
+            "Enquire about a Delhi to Bharatpur cab for your next visit. LimoCab can review your travel dates, destination address and passenger requirements before quoting.",
+        highlights: [
+            "Accommodation transfer enquiries",
+            "Early arrival requirements discussed",
+            "Multi-destination itinerary requests",
+        ],
+        body: [
+            "When planning a Delhi to Bharatpur taxi journey, share the accommodation or final destination address and the time you hope to arrive. Mention any equipment or additional luggage that may affect vehicle choice.",
+            "If you want to combine the journey with Agra or another destination, provide the complete travel plan. Ask for a revised estimate covering the additional distance, stops and waiting requirements.",
+        ],
+    },
+    {
+        city: "Rohtak",
+        slug: "delhi-to-rohtak-taxi",
+        intro:
+            "Request a Delhi to Rohtak taxi for an appointment, family visit or business journey. Share your travel details with LimoCab to check the available booking options.",
+        highlights: [
+            "Appointment-based travel enquiries",
+            "Home and office destination requests",
+            "Return and waiting options reviewed",
+        ],
+        body: [
+            "For a Delhi to Rohtak cab enquiry, send your pickup address and the precise destination. Where arrival time matters, include the appointment or meeting time as well as your preferred pickup time.",
+            "If you need transport back to Delhi, explain whether the return time is fixed or uncertain. Ask how the booking handles extended waiting and changes to the planned schedule.",
+        ],
+    },
+    {
+        city: "Rewari",
+        slug: "delhi-to-rewari-taxi",
+        intro:
+            "Plan a Delhi to Rewari taxi request for personal or work travel. Contact LimoCab with your pickup location, destination and schedule for an availability check.",
+        highlights: [
+            "Personal and work travel enquiries",
+            "Precise pickup and drop coordination",
+            "Additional passenger-stop requests",
+        ],
+        body: [
+            "Include your exact destination when requesting a Delhi to Rewari cab. For travel to a workplace or venue, provide any gate, entry or contact instructions needed for the drop.",
+            "If collecting passengers from different locations, list each pickup in advance. Confirm whether those stops and any return journey are included in the estimate.",
+        ],
+    },
+];
+
+const GENERIC_TRAVEL_IMAGE =
+    "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1400&q=80";
+
+const delhiGroup = popularRouteGroups.find(
+    (group) => group.fromCity === "Delhi"
+);
+
+if (delhiGroup) {
+    const existingSlugs = new Set(
+        popularRouteGroups.flatMap((group) =>
+            group.routes.map((route) => route.slug)
+        )
+    );
+
+    const additionalRoutes = ADDITIONAL_DELHI_ROUTES
+        .filter((item) => !existingSlugs.has(item.slug))
+        .map((item) => ({
+            slug: item.slug,
+            label: `Delhi to ${item.city} Taxi`,
+            pickup: "Delhi",
+            drop: item.city,
+
+            // Leave blank until the operations team verifies estimates.
+            distance: "",
+            duration: "",
+
+            heroImage: GENERIC_TRAVEL_IMAGE,
+            imageAlt: "Vehicle travel illustration",
+
+            seoTitle: `Delhi to ${item.city} Taxi Booking`,
+            seoDescription: item.intro,
+
+            intro: item.intro,
+            highlights: item.highlights,
+            body: item.body,
+        }));
+
+    delhiGroup.routes.push(...additionalRoutes);
+}

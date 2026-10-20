@@ -1,29 +1,48 @@
 import { Helmet } from "react-helmet-async";
 
+const SITE_URL = "https://www.limocabservice.com";
 
-const SITE_URL = "https://www.limocabservices.com";
+const DEFAULT_TITLE =
+    "Cab Service in Gurugram & Delhi NCR | Limo Cab Service";
 
+const DEFAULT_DESCRIPTION =
+    "Book Limo Cab Service for airport transfers, local rides, corporate travel and outstation journeys in Gurugram and Delhi NCR.";
+
+// Uses the logo URL already present in your notification template.
+// You can override `image` with an actual vehicle or service photo.
 const DEFAULT_IMAGE =
-    "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&q=80";
-
+    "https://res.cloudinary.com/sg4ddlhz/image/upload/v1791929147/logo.png";
 
 export default function Seo({
-    title = "Limo Cab Service",
-    description = "Reliable cab services for airport transfers, local rides, corporate travel and outstation journeys across Delhi NCR.",
-    keywords = "cab service Delhi NCR, airport transfer, corporate cab, outstation taxi",
+    title = DEFAULT_TITLE,
+    description = DEFAULT_DESCRIPTION,
     path = "/",
     image = DEFAULT_IMAGE,
+    imageAlt = "Limo Cab Service",
     type = "website",
+    noindex = false,
 }) {
-    const cleanPath = path.startsWith("/") ? path : `/${path}`;
-    const fullUrl = `${SITE_URL}${cleanPath}`;
+    const rawPath = String(path || "/").split(/[?#]/)[0];
 
-    const fullTitle =
-        title.includes("Limo Cab")
-            ? title
-            : `${title} | Limo Cab Service`;
+    const leadingSlashPath = rawPath.startsWith("/")
+        ? rawPath
+        : `/${rawPath}`;
 
-    const safeDescription = description.trim().slice(0, 160);
+    const normalizedPath =
+        leadingSlashPath.replace(/\/+$/, "") || "/";
+
+    const canonicalUrl = `${SITE_URL}${normalizedPath}`;
+
+    const pageTitle = String(title || DEFAULT_TITLE).trim();
+
+    const fullTitle = /limo\s*cab/i.test(pageTitle)
+        ? pageTitle
+        : `${pageTitle} | Limo Cab Service`;
+
+    const pageDescription =
+        String(description || DEFAULT_DESCRIPTION)
+            .replace(/\s+/g, " ")
+            .trim();
 
     return (
         <Helmet prioritizeSeoTags>
@@ -33,44 +52,60 @@ export default function Seo({
 
             <meta
                 name="description"
-                content={safeDescription}
-            />
-
-            <meta
-                name="keywords"
-                content={keywords}
-            />
-
-            <meta
-                name="author"
-                content="Limo Cab Service"
+                content={pageDescription}
             />
 
             <meta
                 name="robots"
-                content="index, follow, max-image-preview:large"
+                content={
+                    noindex
+                        ? "noindex, follow"
+                        : "index, follow, max-image-preview:large"
+                }
             />
 
-            <link rel="canonical" href={fullUrl} />
+            {!noindex && (
+                <link rel="canonical" href={canonicalUrl} />
+            )}
+
+            <meta
+                property="og:site_name"
+                content="Limo Cab Service"
+            />
 
             <meta property="og:type" content={type} />
-            <meta property="og:site_name" content="Limo Cab Service" />
             <meta property="og:locale" content="en_IN" />
             <meta property="og:title" content={fullTitle} />
-            <meta property="og:description" content={safeDescription} />
-            <meta property="og:url" content={fullUrl} />
-            <meta property="og:image" content={image} />
-            <meta property="og:image:alt" content={fullTitle} />
 
-            <meta name="twitter:card" content="summary_large_image" />
+            <meta
+                property="og:description"
+                content={pageDescription}
+            />
+
+            <meta property="og:url" content={canonicalUrl} />
+            <meta property="og:image" content={image} />
+            <meta property="og:image:alt" content={imageAlt} />
+
+            <meta
+                name="twitter:card"
+                content="summary_large_image"
+            />
+
             <meta name="twitter:title" content={fullTitle} />
-            <meta name="twitter:description" content={safeDescription} />
+
+            <meta
+                name="twitter:description"
+                content={pageDescription}
+            />
+
             <meta name="twitter:image" content={image} />
 
             <meta
-                name="theme-color"
-                content="#0b1220"
+                name="twitter:image:alt"
+                content={imageAlt}
             />
+
+            <meta name="theme-color" content="#0b1220" />
         </Helmet>
     );
 }
