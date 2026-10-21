@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 
 const GOOGLE_REVIEW_URL =
-  "https://maps.app.goo.gl/4RPCzWjEMb5zh4iY8";
+  "https://g.page/r/CfIweiOmbJswEAI/review";
 
 function GoogleIcon({ className = "h-8 w-8" }) {
   return (
