@@ -438,13 +438,15 @@ export default function Home() {
 
       <ReviewsSection />
 
+      <BlogPreview />
+
       <RoadBanner />
 
       <PopularRoutes />
 
       <BottomContactCards />
 
-      <BlogPreview />
+
 
       <section className="relative overflow-hidden bg-brand-navy section-space text-white">
         <motion.div
