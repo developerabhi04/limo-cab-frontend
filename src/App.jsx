@@ -6,7 +6,6 @@ import CarDetails from "./pages/CarDetails";
 import Contact from "./pages/Contact";
 import Fleet from "./pages/Fleet";
 import Home from "./pages/Home";
-import NotFound from "./pages/NotFound";
 import Services from "./pages/Services";
 import MetaPixel from "./components/MetaPixel";
 import ServiceDetails from "./pages/ServiceDetails";
@@ -15,6 +14,7 @@ import BlogDetails from "./pages/BlogDetails";
 import GalleryPage from "./pages/GalleryPage";
 import RouteLandingPage from "./pages/RouteLandingPage.jsx";
 import LocalBusinessSchema from "./components/LocalBusinessSchema.jsx";
+import NotFound from "./pages/NotFound.jsx";
 
 
 
