@@ -1,111 +1,181 @@
+// src/components/Seo.jsx
+
 import { Helmet } from "react-helmet-async";
 
-const SITE_URL = "https://www.limocabservice.com";
+const SITE_URL = "https://limocabservice.com";
+const SITE_NAME = "Limo Cab Service";
 
 const DEFAULT_TITLE =
-    "Cab Service in Gurugram & Delhi NCR | Limo Cab Service";
+  "Cab Service in Gurugram & Delhi NCR | Limo Cab Service";
 
 const DEFAULT_DESCRIPTION =
-    "Book Limo Cab Service for airport transfers, local rides, corporate travel and outstation journeys in Gurugram and Delhi NCR.";
+  "Book Limo Cab Service for airport transfers, local rides, corporate travel and outstation journeys in Gurugram and Delhi NCR.";
 
-// Uses the logo URL already present in your notification template.
-// You can override `image` with an actual vehicle or service photo.
-const DEFAULT_IMAGE =
-    "https://res.cloudinary.com/sg4ddlhz/image/upload/v1791929147/logo.png";
+function getPageUrl(path) {
+  try {
+    const parsed = new URL(
+      String(path || "/"),
+      `${SITE_URL}/`
+    );
+
+    const pathname =
+      parsed.pathname.replace(/\/+$/, "") || "/";
+
+    return `${SITE_URL}${pathname}`;
+  } catch {
+    return `${SITE_URL}/`;
+  }
+}
+
+function getImageUrl(image) {
+  if (!image) {
+    return "";
+  }
+
+  try {
+    const parsed = new URL(
+      String(image).trim(),
+      `${SITE_URL}/`
+    );
+
+    if (!["https:", "http:"].includes(parsed.protocol)) {
+      return "";
+    }
+
+    return parsed.href;
+  } catch {
+    return "";
+  }
+}
 
 export default function Seo({
-    title = DEFAULT_TITLE,
-    description = DEFAULT_DESCRIPTION,
-    path = "/",
-    image = DEFAULT_IMAGE,
-    imageAlt = "Limo Cab Service",
-    type = "website",
-    noindex = false,
+  title = DEFAULT_TITLE,
+  description = DEFAULT_DESCRIPTION,
+  keywords = "",
+  path = "/",
+  image = "",
+  imageAlt = SITE_NAME,
+  type = "website",
+  noindex = false,
 }) {
-    const rawPath = String(path || "/").split(/[?#]/)[0];
+  const pageTitle =
+    String(title || DEFAULT_TITLE).trim() ||
+    DEFAULT_TITLE;
 
-    const leadingSlashPath = rawPath.startsWith("/")
-        ? rawPath
-        : `/${rawPath}`;
+  const fullTitle = /limo\s*cab/i.test(pageTitle)
+    ? pageTitle
+    : `${pageTitle} | ${SITE_NAME}`;
 
-    const normalizedPath =
-        leadingSlashPath.replace(/\/+$/, "") || "/";
+  const pageDescription =
+    String(description || DEFAULT_DESCRIPTION)
+      .replace(/\s+/g, " ")
+      .trim() || DEFAULT_DESCRIPTION;
 
-    const canonicalUrl = `${SITE_URL}${normalizedPath}`;
+  const pageKeywords = Array.isArray(keywords)
+    ? keywords.filter(Boolean).join(", ")
+    : String(keywords || "").trim();
 
-    const pageTitle = String(title || DEFAULT_TITLE).trim();
+  const canonicalUrl = getPageUrl(path);
+  const imageUrl = getImageUrl(image);
 
-    const fullTitle = /limo\s*cab/i.test(pageTitle)
-        ? pageTitle
-        : `${pageTitle} | Limo Cab Service`;
+  return (
+    <Helmet prioritizeSeoTags>
+      <html lang="en-IN" />
 
-    const pageDescription =
-        String(description || DEFAULT_DESCRIPTION)
-            .replace(/\s+/g, " ")
-            .trim();
+      <title>{fullTitle}</title>
 
-    return (
-        <Helmet prioritizeSeoTags>
-            <html lang="en" />
+      <meta
+        name="description"
+        content={pageDescription}
+      />
 
-            <title>{fullTitle}</title>
+      {pageKeywords && (
+        <meta
+          name="keywords"
+          content={pageKeywords}
+        />
+      )}
 
-            <meta
-                name="description"
-                content={pageDescription}
-            />
+      <meta
+        name="robots"
+        content={
+          noindex
+            ? "noindex, follow"
+            : "index, follow, max-image-preview:large"
+        }
+      />
 
-            <meta
-                name="robots"
-                content={
-                    noindex
-                        ? "noindex, follow"
-                        : "index, follow, max-image-preview:large"
-                }
-            />
+      <link rel="canonical" href={canonicalUrl} />
 
-            {!noindex && (
-                <link rel="canonical" href={canonicalUrl} />
-            )}
+      <meta
+        property="og:site_name"
+        content={SITE_NAME}
+      />
+      <meta property="og:type" content={type} />
+      <meta property="og:locale" content="en_IN" />
+      <meta property="og:title" content={fullTitle} />
 
-            <meta
-                property="og:site_name"
-                content="Limo Cab Service"
-            />
+      <meta
+        property="og:description"
+        content={pageDescription}
+      />
 
-            <meta property="og:type" content={type} />
-            <meta property="og:locale" content="en_IN" />
-            <meta property="og:title" content={fullTitle} />
+      <meta
+        property="og:url"
+        content={canonicalUrl}
+      />
 
-            <meta
-                property="og:description"
-                content={pageDescription}
-            />
+      {imageUrl && (
+        <meta
+          property="og:image"
+          content={imageUrl}
+        />
+      )}
 
-            <meta property="og:url" content={canonicalUrl} />
-            <meta property="og:image" content={image} />
-            <meta property="og:image:alt" content={imageAlt} />
+      {imageUrl && (
+        <meta
+          property="og:image:alt"
+          content={imageAlt}
+        />
+      )}
 
-            <meta
-                name="twitter:card"
-                content="summary_large_image"
-            />
+      <meta
+        name="twitter:card"
+        content={
+          imageUrl
+            ? "summary_large_image"
+            : "summary"
+        }
+      />
 
-            <meta name="twitter:title" content={fullTitle} />
+      <meta
+        name="twitter:title"
+        content={fullTitle}
+      />
 
-            <meta
-                name="twitter:description"
-                content={pageDescription}
-            />
+      <meta
+        name="twitter:description"
+        content={pageDescription}
+      />
 
-            <meta name="twitter:image" content={image} />
+      {imageUrl && (
+        <meta
+          name="twitter:image"
+          content={imageUrl}
+        />
+      )}
 
-            <meta
-                name="twitter:image:alt"
-                content={imageAlt}
-            />
+      {imageUrl && (
+        <meta
+          name="twitter:image:alt"
+          content={imageAlt}
+        />
+      )}
 
-            <meta name="theme-color" content="#0b1220" />
-        </Helmet>
-    );
+      <meta
+        name="theme-color"
+        content="#0b1220"
+      />
+    </Helmet>
+  );
 }
