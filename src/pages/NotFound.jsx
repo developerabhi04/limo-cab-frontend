@@ -1,3 +1,5 @@
+// src/pages/NotFound.jsx
+
 import { useMemo, useState } from "react";
 
 import {
@@ -7,146 +9,56 @@ import {
 
 import {
   ArrowRight,
-  CarFront,
   ChevronLeft,
   ChevronRight,
   Compass,
-  Home,
   MapPin,
   Search,
   X,
 } from "lucide-react";
 
-import Button from "../components/Button";
 import Seo from "../components/Seo";
 
 import {
-  seoLandingPages,
-} from "../data/seoLandingPages";
+  MAIN_PAGES,
+  directoryCities,
+  directoryRoutes,
+  keywordCount,
+} from "../data/siteDirectory";
 
-const PAGE_SIZE = 18;
+const PAGE_SIZE = 24;
 
-const MAIN_PAGES = [
-  {
-    title: "Homepage",
-    description: "Explore Limo Cab Service.",
-    path: "/",
-    icon: Home,
-  },
-  {
-    title: "Explore our fleet",
-    description: "Find a vehicle for your journey.",
-    path: "/fleet",
-    icon: CarFront,
-  },
-  {
-    title: "Book a cab",
-    description: "Submit your pickup and travel details.",
-    path: "/booking",
-    icon: MapPin,
-  },
-  {
-    title: "Contact our team",
-    description: "Get help with your travel enquiry.",
-    path: "/contact",
-    icon: Compass,
-  },
-];
-
-function getServicePages() {
-  const pages = Array.isArray(seoLandingPages)
-    ? seoLandingPages
-    : [];
-
-  const seen = new Set();
-
-  return pages
-    .filter((page) => {
-      if (!page || typeof page.slug !== "string") {
-        return false;
-      }
-
-      const slug = page.slug
-        .trim()
-        .replace(/^\/+|\/+$/g, "");
-
-      if (!slug || seen.has(slug)) {
-        return false;
-      }
-
-      seen.add(slug);
-      return true;
-    })
-    .map((page) => {
-      const slug = page.slug
-        .trim()
-        .replace(/^\/+|\/+$/g, "");
-
-      const keywords = Array.isArray(page.keywords)
-        ? page.keywords.join(" ")
-        : String(page.keywords || "");
-
-      return {
-        slug,
-        path: `/${slug}`,
-        title: page.h1 || page.title || slug,
-        description:
-          page.description ||
-          page.intro ||
-          "Explore this Limo Cab service and enquire about your journey.",
-        pickup: page.pickup || "",
-        drop: page.drop || "",
-        searchText: [
-          page.h1,
-          page.title,
-          page.description,
-          page.pickup,
-          page.drop,
-          slug.replace(/-/g, " "),
-          keywords,
-        ]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase(),
-      };
-    })
-    .sort((a, b) =>
-      a.title.localeCompare(b.title, "en")
-    );
-}
-
-export default function NotFound() {
+export default function NotFound({
+  isDirectoryPage = false,
+}) {
   const location = useLocation();
 
   const [query, setQuery] = useState("");
+  const [city, setCity] = useState("");
   const [pageNumber, setPageNumber] = useState(1);
 
-  const services = useMemo(
-    () => getServicePages(),
-    []
-  );
-
-  const filteredServices = useMemo(() => {
+  const filteredRoutes = useMemo(() => {
     const words = query
       .trim()
       .toLowerCase()
       .split(/\s+/)
       .filter(Boolean);
 
-    if (!words.length) {
-      return services;
-    }
+    return directoryRoutes.filter((route) => {
+      const matchesCity =
+        !city || route.cities.includes(city);
 
-    return services.filter((service) =>
-      words.every((word) =>
-        service.searchText.includes(word)
-      )
-    );
-  }, [query, services]);
+      const matchesQuery = words.every((word) =>
+        route.searchText.includes(word)
+      );
+
+      return matchesCity && matchesQuery;
+    });
+  }, [query, city]);
 
   const totalPages = Math.max(
     1,
-    Math.ceil(filteredServices.length / PAGE_SIZE)
+    Math.ceil(filteredRoutes.length / PAGE_SIZE)
   );
 
   const currentPage = Math.min(
@@ -154,10 +66,9 @@ export default function NotFound() {
     totalPages
   );
 
-  const startIndex =
-    (currentPage - 1) * PAGE_SIZE;
+  const startIndex = (currentPage - 1) * PAGE_SIZE;
 
-  const visibleServices = filteredServices.slice(
+  const visibleRoutes = filteredRoutes.slice(
     startIndex,
     startIndex + PAGE_SIZE
   );
@@ -167,301 +78,360 @@ export default function NotFound() {
     setPageNumber(1);
   }
 
+  function updateCity(value) {
+    setCity(value);
+    setPageNumber(1);
+  }
+
+  function clearFilters() {
+    setQuery("");
+    setCity("");
+    setPageNumber(1);
+  }
+
+  function changePage(nextPage) {
+    setPageNumber(nextPage);
+
+    document
+      .getElementById("route-directory")
+      ?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+  }
+
   return (
     <>
       <Seo
-        title="Page not found | Limo Cab Service"
-        description="Find your way back to Limo Cab Service. Browse our fleet, booking page and available service destinations."
-        path={location.pathname}
-        noindex
+        title="Route Directory & Website Sitemap"
+        description="Browse Limo Cab Service pages and published routes. Search by city, pickup location or destination."
+        path={
+          isDirectoryPage
+            ? "/sitemap"
+            : location.pathname
+        }
+        noindex={!isDirectoryPage}
       />
 
       <main className="min-h-screen bg-slate-50">
-        <section className="relative overflow-hidden bg-brand-navy px-4 py-16 text-white sm:py-20">
+        <section className="relative overflow-hidden bg-brand-navy py-16 text-white sm:py-20">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-orange-500/10 blur-3xl"
-          />
-
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-28 -left-20 h-72 w-72 rounded-full bg-amber-400/10 blur-3xl"
+            className="pointer-events-none absolute -right-20 -top-20 h-80 w-80 rounded-full bg-orange-400/10 blur-3xl"
           />
 
           <div className="container-page relative">
-            <div className="mx-auto max-w-3xl text-center">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-widest text-orange-200">
-                <Compass
-                  size={15}
-                  aria-hidden="true"
-                />
-                Let us get you back on route
-              </span>
-
-              <p
-                aria-hidden="true"
-                className="mt-6 text-8xl font-extrabold tracking-tight text-white/15 sm:text-9xl"
-              >
-                404
+            <div className="max-w-3xl">
+              <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-widest text-orange-200">
+                <Compass size={16} aria-hidden="true" />
+                Explore Limo Cab Service
               </p>
 
-              <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-5xl">
-                This page took a wrong turn.
+              <h1 className="mt-6 text-3xl font-extrabold leading-tight sm:text-5xl">
+                Find your city.
+                <br />
+                Plan your next journey.
               </h1>
 
-              <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-slate-300">
-                The address may have changed or the page
-                may no longer exist. Find a service below
-                or start a new booking.
+              <p className="mt-5 max-w-2xl leading-8 text-slate-300">
+                Browse our website and published route
+                directory. Search by pickup city,
+                destination or travel requirement.
               </p>
 
-              <div className="mt-8 flex flex-wrap justify-center gap-3">
-                <Button to="/">
-                  Back to homepage
-                  <ArrowRight
-                    size={17}
-                    aria-hidden="true"
-                  />
-                </Button>
+              {!isDirectoryPage && (
+                <p className="mt-4 text-sm leading-7 text-orange-200">
+                  The requested address is unavailable.
+                  Explore the available pages below.
+                </p>
+              )}
 
-                <Button
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link
                   to="/booking"
-                  variant="secondary"
+                  className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-3 font-bold text-white transition hover:bg-orange-600"
                 >
-                  Book a cab
-                </Button>
+                  Request a booking
+                  <ArrowRight size={18} aria-hidden="true" />
+                </Link>
+
+                <a
+                  href="#route-directory"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-5 py-3 font-bold text-white transition hover:bg-white/10"
+                >
+                  Browse routes
+                </a>
+              </div>
+
+              <div className="mt-9 flex flex-wrap gap-6 text-sm text-slate-300">
+                <span>
+                  {directoryRoutes.length} published routes
+                </span>
+
+                <span>
+                  {directoryCities.length} pickup and
+                  destination locations
+                </span>
+
+                <span>
+                  {keywordCount} search phrases
+                </span>
               </div>
             </div>
           </div>
         </section>
 
-        <section
-          aria-labelledby="main-pages-heading"
-          className="container-page py-10 sm:py-14"
-        >
-          <div className="mb-6">
-            <p className="text-xs font-extrabold uppercase tracking-widest text-orange-600">
-              Website directory
-            </p>
+        <section className="container-page py-12">
+          <h2 className="text-2xl font-extrabold text-brand-navy">
+            Website sitemap
+          </h2>
 
-            <h2
-              id="main-pages-heading"
-              className="mt-2 text-2xl font-extrabold text-brand-navy"
-            >
-              Where would you like to go?
-            </h2>
-          </div>
+          <p className="mt-3 text-sm leading-7 text-slate-500">
+            Jump directly to a main website page.
+          </p>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {MAIN_PAGES.map((item) => {
-              const Icon = item.icon;
-
-              return (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-orange-300 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500"
-                >
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
-                    <Icon
-                      size={22}
-                      aria-hidden="true"
-                    />
-                  </div>
-
-                  <h3 className="mt-4 flex items-center justify-between gap-3 font-extrabold text-brand-navy">
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {MAIN_PAGES.map((item) => (
+              <Link
+                key={item.path}
+                to={item.path}
+                className="group rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-orange-300 hover:shadow-md"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="font-extrabold text-brand-navy">
                     {item.title}
-
-                    <ArrowRight
-                      size={17}
-                      aria-hidden="true"
-                      className="shrink-0 text-slate-400 transition group-hover:translate-x-1 group-hover:text-orange-600"
-                    />
                   </h3>
 
-                  <p className="mt-2 text-sm leading-6 text-slate-500">
-                    {item.description}
-                  </p>
-                </Link>
-              );
-            })}
+                  <ArrowRight
+                    size={18}
+                    aria-hidden="true"
+                    className="text-orange-500 transition group-hover:translate-x-1"
+                  />
+                </div>
+
+                <p className="mt-2 text-sm leading-6 text-slate-500">
+                  {item.description}
+                </p>
+              </Link>
+            ))}
           </div>
         </section>
 
         <section
-          aria-labelledby="service-directory-heading"
-          className="container-page pb-16 sm:pb-20"
+          id="route-directory"
+          className="container-page scroll-mt-28 pb-16"
+          aria-labelledby="directory-heading"
         >
           <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
-            <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-              <div>
-                <p className="text-xs font-extrabold uppercase tracking-widest text-orange-600">
-                  Routes and services
-                </p>
-
-                <h2
-                  id="service-directory-heading"
-                  className="mt-2 text-2xl font-extrabold text-brand-navy sm:text-3xl"
-                >
-                  Find your next journey
-                </h2>
-
-                <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-500">
-                  Search our published service directory
-                  by city, pickup, destination or service
-                  name. Contact our team to confirm route
-                  availability and fare.
-                </p>
-              </div>
-
-              <span className="w-fit shrink-0 rounded-full bg-slate-100 px-4 py-2 text-sm font-bold text-slate-600">
-                {services.length} service pages
-              </span>
-            </div>
-
-            <div className="mt-7">
-              <label
-                htmlFor="service-search"
-                className="mb-2 block text-sm font-bold text-slate-700"
-              >
-                Search routes and services
-              </label>
-
-              <div className="relative">
-                <Search
-                  size={20}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-                />
-
-                <input
-                  id="service-search"
-                  type="search"
-                  value={query}
-                  onChange={(event) =>
-                    updateQuery(event.target.value)
-                  }
-                  placeholder="Try Delhi, Agra, airport or outstation..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-4 pl-12 pr-14 text-sm text-slate-800 outline-none transition focus:border-orange-400 focus:bg-white focus:ring-2 focus:ring-orange-100"
-                />
-
-                {query && (
-                  <button
-                    type="button"
-                    onClick={() => updateQuery("")}
-                    aria-label="Clear service search"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-500 transition hover:bg-slate-200"
-                  >
-                    <X
-                      size={17}
-                      aria-hidden="true"
-                    />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <p
-              role="status"
-              aria-live="polite"
-              className="mt-4 text-sm text-slate-500"
+            <h2
+              id="directory-heading"
+              className="text-2xl font-extrabold text-brand-navy sm:text-3xl"
             >
-              {filteredServices.length === 0
-                ? "No matching service pages."
-                : `Showing ${startIndex + 1}–${Math.min(
-                  startIndex + PAGE_SIZE,
-                  filteredServices.length
-                )} of ${filteredServices.length} service pages`}
+              Browse routes and destinations
+            </h2>
+
+            <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-500">
+              Search published routes by city or travel
+              phrase. Contact our team to confirm
+              availability, vehicle options and the fare.
             </p>
 
-            {visibleServices.length > 0 ? (
+            <div className="mt-7 grid gap-4 lg:grid-cols-[1fr_260px]">
+              <div>
+                <label
+                  htmlFor="directory-search"
+                  className="mb-2 block text-sm font-bold text-slate-700"
+                >
+                  Search routes
+                </label>
+
+                <div className="relative">
+                  <Search
+                    size={20}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                  />
+
+                  <input
+                    id="directory-search"
+                    type="search"
+                    value={query}
+                    onChange={(event) =>
+                      updateQuery(event.target.value)
+                    }
+                    placeholder="Try Delhi to Agra or Haridwar taxi..."
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-12 text-sm outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+                  />
+
+                  {query && (
+                    <button
+                      type="button"
+                      aria-label="Clear search"
+                      onClick={() => updateQuery("")}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-500 hover:bg-slate-200"
+                    >
+                      <X size={16} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="directory-city"
+                  className="mb-2 block text-sm font-bold text-slate-700"
+                >
+                  Pickup or destination
+                </label>
+
+                <select
+                  id="directory-city"
+                  value={city}
+                  onChange={(event) =>
+                    updateCity(event.target.value)
+                  }
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm outline-none focus:border-orange-400"
+                >
+                  <option value="">All locations</option>
+
+                  {directoryCities.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="mt-5 flex flex-wrap gap-2">
+              {directoryCities.map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={city === name}
+                  onClick={() =>
+                    updateCity(city === name ? "" : name)
+                  }
+                  className={
+                    city === name
+                      ? "rounded-full bg-brand-navy px-3 py-2 text-xs font-bold text-white"
+                      : "rounded-full border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600 hover:border-orange-300"
+                  }
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+              <p
+                role="status"
+                aria-live="polite"
+                className="text-sm text-slate-500"
+              >
+                {filteredRoutes.length
+                  ? `Showing ${startIndex + 1}–${Math.min(
+                      startIndex + PAGE_SIZE,
+                      filteredRoutes.length
+                    )} of ${filteredRoutes.length} routes`
+                  : "No routes match your search."}
+              </p>
+
+              {(query || city) && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="text-sm font-bold text-orange-600"
+                >
+                  Clear filters
+                </button>
+              )}
+            </div>
+
+            {visibleRoutes.length > 0 ? (
               <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {visibleServices.map((service) => (
-                  <Link
-                    key={service.path}
-                    to={service.path}
-                    className="group flex h-full flex-col rounded-2xl border border-slate-200 p-5 transition hover:border-orange-300 hover:bg-orange-50/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500"
+                {visibleRoutes.map((route) => (
+                  <article
+                    key={route.path}
+                    className="flex flex-col rounded-2xl border border-slate-200 p-5 transition hover:border-orange-300 hover:shadow-sm"
                   >
                     <div className="flex items-start gap-3">
-                      <span className="rounded-lg bg-orange-50 p-2 text-orange-600">
+                      <span className="rounded-xl bg-orange-50 p-2 text-orange-600">
                         <MapPin
-                          size={18}
+                          size={20}
                           aria-hidden="true"
                         />
                       </span>
 
                       <h3 className="font-extrabold leading-6 text-brand-navy">
-                        {service.title}
+                        <Link
+                          to={route.path}
+                          className="hover:text-orange-600"
+                        >
+                          {route.title}
+                        </Link>
                       </h3>
                     </div>
 
-                    <p className="mt-4 line-clamp-3 text-sm leading-6 text-slate-500">
-                      {service.description}
+                    <p className="mt-4 line-clamp-3 text-sm leading-7 text-slate-500">
+                      {route.description}
                     </p>
 
-                    {service.pickup && service.drop && (
-                      <p className="mt-4 text-xs font-semibold leading-6 text-slate-600">
-                        {service.pickup}
-                        <span
-                          aria-hidden="true"
-                          className="mx-2 text-orange-500"
-                        >
+                    {route.pickup && route.drop && (
+                      <p className="mt-4 text-xs font-bold text-slate-600">
+                        {route.pickup}
+                        <span className="mx-2 text-orange-500">
                           →
                         </span>
-                        {service.drop}
+                        {route.drop}
                       </p>
                     )}
 
-                    <span className="mt-auto flex items-center gap-2 pt-5 text-sm font-bold text-orange-600">
-                      Explore service
+                    <Link
+                      to={route.path}
+                      className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-bold text-orange-600"
+                    >
+                      View route
                       <ArrowRight
                         size={16}
                         aria-hidden="true"
-                        className="transition group-hover:translate-x-1"
                       />
-                    </span>
-                  </Link>
+                    </Link>
+                  </article>
                 ))}
               </div>
             ) : (
-              <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-12 text-center">
-                <Search
-                  size={30}
-                  aria-hidden="true"
-                  className="mx-auto text-slate-400"
-                />
-
-                <h3 className="mt-4 text-lg font-extrabold text-brand-navy">
-                  Cannot find your route?
+              <div className="mt-6 rounded-2xl bg-slate-50 p-8 text-center">
+                <h3 className="text-lg font-extrabold text-brand-navy">
+                  Tell us where you want to travel
                 </h3>
 
-                <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-slate-500">
-                  Try another city or service name.
-                  You can also submit your journey
-                  details for our team to review.
+                <p className="mt-3 text-sm leading-7 text-slate-500">
+                  Try another search or send your journey
+                  details to our team.
                 </p>
 
-                <Button
+                <Link
                   to="/booking"
-                  className="mt-6"
+                  className="mt-5 inline-flex rounded-xl bg-brand-navy px-5 py-3 text-sm font-bold text-white"
                 >
                   Enquire about a journey
-                </Button>
+                </Link>
               </div>
             )}
 
             {totalPages > 1 && (
               <nav
-                aria-label="Service directory pagination"
-                className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-6"
+                aria-label="Route directory pagination"
+                className="mt-8 flex items-center justify-between gap-3 border-t border-slate-100 pt-6"
               >
                 <button
                   type="button"
                   disabled={currentPage === 1}
                   onClick={() =>
-                    setPageNumber(currentPage - 1)
+                    changePage(currentPage - 1)
                   }
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <ChevronLeft
                     size={17}
@@ -470,17 +440,17 @@ export default function NotFound() {
                   Previous
                 </button>
 
-                <span className="text-sm font-semibold text-slate-500">
-                  Page {currentPage} of {totalPages}
+                <span className="text-sm text-slate-500">
+                  {currentPage} / {totalPages}
                 </span>
 
                 <button
                   type="button"
                   disabled={currentPage === totalPages}
                   onClick={() =>
-                    setPageNumber(currentPage + 1)
+                    changePage(currentPage + 1)
                   }
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Next
                   <ChevronRight
@@ -490,6 +460,30 @@ export default function NotFound() {
                 </button>
               </nav>
             )}
+
+            <details className="mt-8 border-t border-slate-100 pt-6">
+              <summary className="cursor-pointer font-bold text-brand-navy">
+                Complete published route index
+              </summary>
+
+              <p className="mt-3 text-sm leading-7 text-slate-500">
+                All published route links, without search
+                filters or pagination.
+              </p>
+
+              <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {directoryRoutes.map((route) => (
+                  <li key={route.path}>
+                    <Link
+                      to={route.path}
+                      className="text-sm leading-6 text-slate-600 hover:text-orange-600"
+                    >
+                      {route.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
           </div>
         </section>
       </main>

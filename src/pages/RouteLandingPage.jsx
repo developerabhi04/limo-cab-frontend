@@ -4,11 +4,13 @@ import {
     Clock3,
     MapPin,
 } from "lucide-react";
+
 import { Helmet } from "react-helmet-async";
 import { Link, useParams } from "react-router-dom";
 
 import Button from "../components/Button";
 import Seo from "../components/Seo";
+import NotFound from "./NotFound.jsx";
 
 import {
     findRouteBySlug,
@@ -24,9 +26,20 @@ function serializeJsonLd(value) {
 function getRelatedRoutes(currentRoute) {
     const uniqueRoutes = new Map();
 
-    for (const group of popularRouteGroups) {
-        for (const item of group.routes || []) {
-            if (item.slug && item.slug !== currentRoute.slug) {
+    const groups = Array.isArray(popularRouteGroups)
+        ? popularRouteGroups
+        : [];
+
+    for (const group of groups) {
+        const routes = Array.isArray(group?.routes)
+            ? group.routes
+            : [];
+
+        for (const item of routes) {
+            if (
+                item?.slug &&
+                item.slug !== currentRoute.slug
+            ) {
                 uniqueRoutes.set(item.slug, item);
             }
         }
@@ -53,55 +66,21 @@ function getRelatedRoutes(currentRoute) {
     }
 
     return [...uniqueRoutes.values()]
-        .sort((a, b) => relevanceScore(b) - relevanceScore(a))
+        .sort(
+            (a, b) =>
+                relevanceScore(b) - relevanceScore(a)
+        )
         .slice(0, 5);
-}
-
-function RouteNotFound() {
-    return (
-        <>
-            <Seo
-                title="Route Not Found"
-                description="The requested LimoCab route page is not available."
-                noindex
-            />
-
-            <main className="section-space bg-slate-50">
-                <div className="container-page">
-                    <div className="mx-auto max-w-xl rounded-3xl border border-slate-200 bg-white p-8 text-center sm:p-12">
-                        <p className="text-sm font-bold uppercase tracking-wider text-brand-orange">
-                            Page unavailable
-                        </p>
-
-                        <h1 className="mt-4 text-3xl font-extrabold text-brand-navy">
-                            Route not found
-                        </h1>
-
-                        <p className="mt-4 leading-7 text-slate-500">
-                            This route page is not available. Explore our services or
-                            contact our team about your travel requirements.
-                        </p>
-
-                        <div className="mt-7 flex flex-wrap justify-center gap-3">
-                            <Button to="/">Back to home</Button>
-
-                            <Button to="/contact" variant="secondary">
-                                Contact our team
-                            </Button>
-                        </div>
-                    </div>
-                </div>
-            </main>
-        </>
-    );
 }
 
 export default function RouteLandingPage() {
     const { slug } = useParams();
+
     const route = findRouteBySlug(slug);
 
+    // Unknown route: display the full website directory.
     if (!route) {
-        return <RouteNotFound />;
+        return <NotFound />;
     }
 
     const bookingParams = new URLSearchParams();
@@ -115,11 +94,16 @@ export default function RouteLandingPage() {
     }
 
     const query = bookingParams.toString();
-    const bookingUrl = query ? `/booking?${query}` : "/booking";
+
+    const bookingUrl = query
+        ? `/booking?${query}`
+        : "/booking";
 
     const pageUrl = `${SITE_URL}/${route.slug}`;
 
-    const pageTitle = route.seoTitle || route.label;
+    const pageTitle =
+        route.seoTitle || route.label;
+
     const pageDescription =
         route.seoDescription || route.intro;
 
@@ -226,10 +210,17 @@ export default function RouteLandingPage() {
                         <div className="mt-8 flex flex-wrap gap-3">
                             <Button to={bookingUrl}>
                                 Request a booking
-                                <ArrowRight size={18} aria-hidden="true" />
+
+                                <ArrowRight
+                                    size={18}
+                                    aria-hidden="true"
+                                />
                             </Button>
 
-                            <Button to="/fleet" variant="secondary">
+                            <Button
+                                to="/fleet"
+                                variant="secondary"
+                            >
                                 View our fleet
                             </Button>
                         </div>
@@ -244,6 +235,7 @@ export default function RouteLandingPage() {
                                                 aria-hidden="true"
                                                 className="text-orange-300"
                                             />
+
                                             {route.distance}
                                         </span>
                                     )}
@@ -255,14 +247,16 @@ export default function RouteLandingPage() {
                                                 aria-hidden="true"
                                                 className="text-orange-300"
                                             />
+
                                             {route.duration}
                                         </span>
                                     )}
                                 </div>
 
                                 <p className="mt-3 text-xs leading-6 text-slate-400">
-                                    Distance and travel time are estimates and can vary
-                                    with pickup location, route, traffic, and stops.
+                                    Distance and travel time are estimates
+                                    and can vary with pickup location,
+                                    route, traffic, and stops.
                                 </p>
                             </div>
                         )}
@@ -279,7 +273,9 @@ export default function RouteLandingPage() {
 
                             <div className="mt-5 space-y-5 text-base leading-8 text-slate-600">
                                 {paragraphs.map((paragraph, index) => (
-                                    <p key={`${route.slug}-paragraph-${index}`}>
+                                    <p
+                                        key={`${route.slug}-paragraph-${index}`}
+                                    >
                                         {paragraph}
                                     </p>
                                 ))}
@@ -298,20 +294,22 @@ export default function RouteLandingPage() {
                                     </h2>
 
                                     <ul className="mt-5 grid gap-4 sm:grid-cols-2">
-                                        {highlights.map((highlight, index) => (
-                                            <li
-                                                key={`${route.slug}-highlight-${index}`}
-                                                className="flex items-start gap-3 rounded-xl bg-orange-50 p-4 text-sm font-semibold leading-6 text-slate-700"
-                                            >
-                                                <CheckCircle2
-                                                    size={19}
-                                                    aria-hidden="true"
-                                                    className="mt-0.5 shrink-0 text-brand-orange"
-                                                />
+                                        {highlights.map(
+                                            (highlight, index) => (
+                                                <li
+                                                    key={`${route.slug}-highlight-${index}`}
+                                                    className="flex items-start gap-3 rounded-xl bg-orange-50 p-4 text-sm font-semibold leading-6 text-slate-700"
+                                                >
+                                                    <CheckCircle2
+                                                        size={19}
+                                                        aria-hidden="true"
+                                                        className="mt-0.5 shrink-0 text-brand-orange"
+                                                    />
 
-                                                <span>{highlight}</span>
-                                            </li>
-                                        ))}
+                                                    <span>{highlight}</span>
+                                                </li>
+                                            )
+                                        )}
                                     </ul>
                                 </section>
                             )}
@@ -322,15 +320,19 @@ export default function RouteLandingPage() {
                                 </h2>
 
                                 <p className="mt-3 text-sm leading-7 text-slate-600">
-                                    Share your pickup address, destination, travel date,
-                                    preferred pickup time, passenger count, and luggage
-                                    requirements so our team can review your request.
+                                    Share your pickup address, destination,
+                                    travel date, preferred pickup time,
+                                    passenger count, and luggage
+                                    requirements so our team can review
+                                    your request.
                                 </p>
 
                                 <p className="mt-3 text-sm leading-7 text-slate-600">
-                                    Before confirming, ask for a fare breakdown covering
-                                    vehicle charges and any applicable tolls, parking,
-                                    taxes, waiting charges, or driver allowances.
+                                    Before confirming, ask for a fare
+                                    breakdown covering vehicle charges
+                                    and any applicable tolls, parking,
+                                    taxes, waiting charges, or driver
+                                    allowances.
                                 </p>
                             </section>
 
@@ -340,17 +342,25 @@ export default function RouteLandingPage() {
                                 </h2>
 
                                 <p className="mt-3 text-sm leading-7 text-slate-300">
-                                    Send your travel details to request vehicle
-                                    availability and a fare estimate for this route.
+                                    Send your travel details to request
+                                    vehicle availability and a fare
+                                    estimate for this route.
                                 </p>
 
                                 <div className="mt-6 flex flex-wrap gap-3">
                                     <Button to={bookingUrl}>
                                         Request a quote
-                                        <ArrowRight size={18} aria-hidden="true" />
+
+                                        <ArrowRight
+                                            size={18}
+                                            aria-hidden="true"
+                                        />
                                     </Button>
 
-                                    <Button to="/contact" variant="secondary">
+                                    <Button
+                                        to="/contact"
+                                        variant="secondary"
+                                    >
                                         Contact our team
                                     </Button>
                                 </div>
@@ -392,6 +402,15 @@ export default function RouteLandingPage() {
                                                 Contact and booking enquiries
                                             </Link>
                                         </li>
+
+                                        <li>
+                                            <Link
+                                                to="/sitemap"
+                                                className="font-semibold text-slate-600 hover:text-brand-orange"
+                                            >
+                                                All routes and website pages
+                                            </Link>
+                                        </li>
                                     </ul>
                                 </section>
 
@@ -408,7 +427,9 @@ export default function RouteLandingPage() {
                                                         to={`/${related.slug}`}
                                                         className="group flex items-center justify-between gap-3 border-b border-slate-100 pb-4 text-sm font-medium leading-6 text-slate-600 transition hover:text-brand-orange"
                                                     >
-                                                        <span>{related.label}</span>
+                                                        <span>
+                                                            {related.label}
+                                                        </span>
 
                                                         <ArrowRight
                                                             size={16}
