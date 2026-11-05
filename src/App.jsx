@@ -82,8 +82,6 @@ export default function App() {
             path="/:slug"
             element={<RouteLandingPage />}
           />
-
-          {/* Other unmatched URLs */}
           <Route
             path="*"
             element={<NotFound />}
