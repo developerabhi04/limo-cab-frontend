@@ -19,7 +19,7 @@ import SearchBox from "../components/SearchBox";
 import SectionTitle from "../components/SectionTitle";
 import Seo from "../components/Seo";
 import TiltCard from "../components/TiltCard";
-import { cars } from "../data/cars";
+// import { cars } from "../data/cars";
 import BlogPreview from "../components/BlogPreview";
 import Gallery from "../components/Gallery";
 import { OurPartners } from "../components/OurPartners";
@@ -108,7 +108,7 @@ function HeroImage() {
         className="ml-auto max-w-md rounded-[2rem] border border-white/20 bg-white/10 p-3 shadow-2xl shadow-black/40 backdrop-blur"
       >
         <img
-          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRf1sazDwRMW4L_2T79rN52vz4gWrRsqOzKhkDBsLp94u6vX_gdhU0Fd0D4&s=10"
+          src="https://res.cloudinary.com/sg4ddlhz/image/upload/v1791821360/WhatsApp_Image_2026-10-11_at_10.44.32_AM_1.jpg"
           alt="Premium Toyota Innova"
           className="h-[450px] w-full rounded-[1.5rem] object-cover"
           style={{ transform: "translateZ(30px)" }}
@@ -405,7 +405,7 @@ export default function Home() {
               <ArrowRight size={18} />
             </Button>
           </motion.div>
-
+          {/* 
           <motion.div
             initial="hidden"
             whileInView="show"
@@ -428,7 +428,7 @@ export default function Home() {
                 />
               </motion.div>
             ))}
-          </motion.div>
+          </motion.div> */}
         </div>
       </section>
 
