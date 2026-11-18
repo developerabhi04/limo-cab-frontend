@@ -141,7 +141,7 @@ export default function Home() {
         {/* Background photo */}
         <div className="absolute inset-0">
           <img
-            src="https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=2000&q=80"
+            src=""
             alt="Premium cab ready for a journey"
             className="h-full w-full object-cover"
             fetchPriority="high"
