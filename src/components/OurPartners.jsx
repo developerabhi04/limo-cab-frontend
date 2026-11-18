@@ -17,37 +17,37 @@ const partners = [
     {
         id: "partner-1",
         name: "Skyline Hotels",
-        logo: "https://dummyimage.com/240x100/ffffff/0b1220&text=Skyline+Hotels",
+        logo: "",
     },
     {
         id: "partner-2",
         name: "Aravali Corporate Park",
-        logo: "https://dummyimage.com/240x100/ffffff/0b1220&text=Aravali+Corp",
+        logo: "",
     },
     {
         id: "partner-3",
         name: "NCR Events Co.",
-        logo: "https://dummyimage.com/240x100/ffffff/0b1220&text=NCR+Events",
+        logo: "",
     },
     {
         id: "partner-4",
         name: "TravelDesk Global",
-        logo: "https://dummyimage.com/240x100/ffffff/0b1220&text=TravelDesk",
+        logo: "",
     },
     {
         id: "partner-5",
         name: "Delhi Airport Services",
-        logo: "https://dummyimage.com/240x100/ffffff/0b1220&text=Airport+Services",
+        logo: "" 
     },
     {
         id: "partner-6",
         name: "Grand Palace Resorts",
-        logo: "https://dummyimage.com/240x100/ffffff/0b1220&text=Grand+Palace",
+        logo: "",
     },
     {
         id: "partner-7",
         name: "Metro Business Hub",
-        logo: "https://dummyimage.com/240x100/ffffff/0b1220&text=Metro+Hub",
+        logo: "",
     },
 ];
 

@@ -10,8 +10,6 @@ export const popularRouteGroups = [
                 drop: "Agra",
                 distance: "225 km",
                 duration: "3 hr 45 min approx",
-                heroImage:
-                    "https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1400&q=80",
                 intro:
                     "Travel comfortably from Delhi to Agra with a private LimoCab taxi. Whether you are visiting the Taj Mahal, travelling for business, or planning a family day trip, our professional drivers and clean vehicles make the 225 km journey smooth and stress-free.",
                 highlights: [
@@ -33,8 +31,6 @@ export const popularRouteGroups = [
                 drop: "Haridwar",
                 distance: "220 km",
                 duration: "4 hr 30 min approx",
-                heroImage:
-                    "https://images.unsplash.com/photo-1591017683562-63e5a4b0b1c0?auto=format&fit=crop&w=1400&q=80",
                 intro:
                     "Book a reliable Delhi to Haridwar taxi for a comfortable pilgrimage or leisure trip. Our professional drivers make the journey to this holy city stress-free with clean, well-maintained vehicles.",
                 highlights: [
@@ -56,8 +52,6 @@ export const popularRouteGroups = [
                 drop: "Nainital",
                 distance: "300 km",
                 duration: "7 hr approx",
-                heroImage:
-                    "https://images.unsplash.com/photo-1626621341169-159a83fd0a96?auto=format&fit=crop&w=1400&q=80",
                 intro:
                     "Plan a relaxing hill-station getaway with our Delhi to Nainital taxi service. Enjoy comfortable seating, scenic mountain roads and a professional driver for your entire trip.",
                 highlights: [
@@ -79,8 +73,6 @@ export const popularRouteGroups = [
                 drop: "Rishikesh",
                 distance: "240 km",
                 duration: "5 hr approx",
-                heroImage:
-                    "https://images.unsplash.com/photo-1591017683562-63e5a4b0b1c0?auto=format&fit=crop&w=1400&q=80",
                 intro:
                     "Travel to the yoga capital of the world with a comfortable Delhi to Rishikesh taxi. Perfect for spiritual retreats, adventure trips and weekend getaways.",
                 highlights: [
@@ -102,8 +94,6 @@ export const popularRouteGroups = [
                 drop: "Mussoorie",
                 distance: "290 km",
                 duration: "6 hr 30 min approx",
-                heroImage:
-                    "https://images.unsplash.com/photo-1626621341169-159a83fd0a96?auto=format&fit=crop&w=1400&q=80",
                 intro:
                     "Escape to the queen of hills with our Delhi to Mussoorie taxi service. Comfortable rides through scenic mountain roads with an experienced driver.",
                 highlights: [
@@ -132,8 +122,6 @@ export const popularRouteGroups = [
                 drop: "Dehradun",
                 distance: "270 km",
                 duration: "6 hr approx",
-                heroImage:
-                    "https://images.unsplash.com/photo-1626621341169-159a83fd0a96?auto=format&fit=crop&w=1400&q=80",
                 intro:
                     "Book a comfortable Gurugram to Dehradun taxi for business trips, college visits or a relaxing getaway to Uttarakhand's capital city.",
                 highlights: [
@@ -155,8 +143,6 @@ export const popularRouteGroups = [
                 drop: "Agra",
                 distance: "235 km",
                 duration: "4 hr approx",
-                heroImage:
-                    "https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1400&q=80",
                 intro:
                     "Comfortable Gurugram to Agra taxi service for Taj Mahal visits, business trips and family outings, with clean vehicles and professional drivers.",
                 highlights: [
@@ -178,8 +164,6 @@ export const popularRouteGroups = [
                 drop: "",
                 distance: "Local rides",
                 duration: "As required",
-                heroImage:
-                    "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1400&q=80",
                 intro:
                     "Reliable Gurgaon taxi service for daily commutes, corporate travel, airport transfers and city-to-city rides across Delhi NCR.",
                 highlights: [
@@ -201,8 +185,6 @@ export const popularRouteGroups = [
                 drop: "",
                 distance: "Local rides",
                 duration: "As required",
-                heroImage:
-                    "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1400&q=80",
                 intro:
                     "Book a Gurgaon taxi anytime for local travel, airport drops, and outstation trips with transparent pricing and reliable drivers.",
                 highlights: [
@@ -224,8 +206,6 @@ export const popularRouteGroups = [
                 drop: "Haridwar",
                 distance: "230 km",
                 duration: "5 hr approx",
-                heroImage:
-                    "https://images.unsplash.com/photo-1591017683562-63e5a4b0b1c0?auto=format&fit=crop&w=1400&q=80",
                 intro:
                     "Comfortable Gurugram to Haridwar taxi for pilgrimage trips, family functions and weekend visits to this sacred riverside city.",
                 highlights: [
@@ -254,8 +234,6 @@ export const popularRouteGroups = [
                 drop: "Agra",
                 distance: "210 km",
                 duration: "3 hr 30 min approx",
-                heroImage:
-                    "https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1400&q=80",
                 intro:
                     "Fast and comfortable Noida to Agra taxi service via the Yamuna Expressway, ideal for Taj Mahal visits and family trips.",
                 highlights: [
@@ -277,8 +255,6 @@ export const popularRouteGroups = [
                 drop: "Haridwar",
                 distance: "240 km",
                 duration: "5 hr approx",
-                heroImage:
-                    "https://images.unsplash.com/photo-1591017683562-63e5a4b0b1c0?auto=format&fit=crop&w=1400&q=80",
                 intro:
                     "Comfortable Noida to Haridwar taxi for pilgrimage trips and family visits to this holy riverside city.",
                 highlights: [
@@ -300,8 +276,6 @@ export const popularRouteGroups = [
                 drop: "Nainital",
                 distance: "310 km",
                 duration: "7 hr approx",
-                heroImage:
-                    "https://images.unsplash.com/photo-1626621341169-159a83fd0a96?auto=format&fit=crop&w=1400&q=80",
                 intro:
                     "Plan a scenic hill getaway with our Noida to Nainital taxi service, perfect for families and weekend trips.",
                 highlights: [
@@ -323,8 +297,6 @@ export const popularRouteGroups = [
                 drop: "Rishikesh",
                 distance: "250 km",
                 duration: "5 hr 30 min approx",
-                heroImage:
-                    "https://images.unsplash.com/photo-1591017683562-63e5a4b0b1c0?auto=format&fit=crop&w=1400&q=80",
                 intro:
                     "Travel comfortably from Noida to Rishikesh for yoga retreats, adventure trips and peaceful weekend getaways.",
                 highlights: [
@@ -346,8 +318,6 @@ export const popularRouteGroups = [
                 drop: "Patiala",
                 distance: "300 km",
                 duration: "6 hr approx",
-                heroImage:
-                    "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1400&q=80",
                 intro:
                     "Comfortable Noida to Patiala taxi service for family visits, business trips and long-distance travel across North India.",
                 highlights: [
@@ -387,9 +357,6 @@ export function getAllRouteSlugs() {
         group.routes.map((route) => route.slug)
     );
 }
-
-
-
 
 
 // Additional Delhi routes.
@@ -579,8 +546,6 @@ const ADDITIONAL_DELHI_ROUTES = [
     },
 ];
 
-const GENERIC_TRAVEL_IMAGE =
-    "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1400&q=80";
 
 const delhiGroup = popularRouteGroups.find(
     (group) => group.fromCity === "Delhi"
@@ -605,9 +570,6 @@ if (delhiGroup) {
             distance: "",
             duration: "",
 
-            heroImage: GENERIC_TRAVEL_IMAGE,
-            imageAlt: "Vehicle travel illustration",
-
             seoTitle: `Delhi to ${item.city} Taxi Booking`,
             seoDescription: item.intro,
 
@@ -618,6 +580,3 @@ if (delhiGroup) {
 
     delhiGroup.routes.push(...additionalRoutes);
 }
-
-
-
