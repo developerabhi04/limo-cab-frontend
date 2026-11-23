@@ -20,6 +20,8 @@ import NotFound from "./pages/NotFound.jsx";
 import MetaPixel from "./components/MetaPixel";
 import LocalBusinessSchema from "./components/LocalBusinessSchema.jsx";
 
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+
 export default function App() {
   return (
     <>
@@ -81,6 +83,10 @@ export default function App() {
           <Route
             path="/:slug"
             element={<RouteLandingPage />}
+          />
+          <Route
+            path="/privacy-policy"
+            element={<PrivacyPolicy />}
           />
           <Route
             path="*"
