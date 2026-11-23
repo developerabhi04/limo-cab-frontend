@@ -236,7 +236,7 @@ export default function Home() {
 
       <section className="section-space pt-48 sm:pt-40 lg:pt-36">
         <div className="container-page">
-          <motion.div
+          {/* <motion.div
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, amount: 0.3 }}
@@ -260,7 +260,7 @@ export default function Home() {
                 </p>
               </motion.div>
             ))}
-          </motion.div>
+          </motion.div> */}
 
           <SectionTitle
             eyebrow="Why choose us"
