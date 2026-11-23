@@ -1,6 +1,7 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import { services } from "../data/services";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
@@ -71,11 +72,17 @@ export default function Footer() {
           <h3 className="mb-5 text-sm font-extrabold uppercase tracking-wider text-white">
             Our Services
           </h3>
+
           <div className="flex flex-col gap-3 text-sm text-slate-400">
-            <span>Airport Transfers</span>
-            <span>Corporate Cabs</span>
-            <span>Outstation Trips</span>
-            <span>Monthly Rentals</span>
+            {services.map((service) => (
+              <Link
+                key={service.id}
+                to={`/services/${service.id}`}
+                className="w-fit transition hover:translate-x-1 hover:text-brand-gold"
+              >
+                {service.title}
+              </Link>
+            ))}
           </div>
         </motion.div>
 
