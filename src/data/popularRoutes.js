@@ -170,33 +170,12 @@ export const popularRouteGroups = [
                     "Local and outstation rides",
                     "Corporate account bookings available",
                     "24/7 availability",
-                    "Professional, verified drivers",
+                    "Professional, experienced drivers",
                 ],
                 body: [
                     "LimoCab's Gurgaon taxi service covers everything from short local trips to full-day corporate bookings. Our fleet includes sedans, SUVs and executive cars.",
                     "Businesses in Gurugram's key sectors can set up recurring bookings for employee pickup and drop, airport transfers and client visits.",
-                    "All drivers are verified and trained to provide a professional, safe experience for every ride.",
-                ],
-            },
-            {
-                slug: "gurgaon-taxi",
-                label: "Gurgaon Taxi",
-                pickup: "Gurugram",
-                drop: "",
-                distance: "Local rides",
-                duration: "As required",
-                intro:
-                    "Book a Gurgaon taxi anytime for local travel, airport drops, and outstation trips with transparent pricing and reliable drivers.",
-                highlights: [
-                    "On-demand and scheduled bookings",
-                    "Clean and well-maintained cars",
-                    "Multiple vehicle categories",
-                    "Fair, transparent pricing",
-                ],
-                body: [
-                    "Whether you need a quick ride across Gurugram or an early morning airport drop, LimoCab's Gurgaon taxi service is built for convenience and reliability.",
-                    "Choose from hatchbacks, sedans and SUVs depending on your group size and comfort preference.",
-                    "Our support team is available around the clock to help you with bookings, changes and any special requirements.",
+                    "Our drivers are experienced professionals who aim to provide a safe, comfortable experience for every ride.",
                 ],
             },
             {

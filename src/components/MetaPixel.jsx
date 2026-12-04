@@ -1,13 +1,17 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-const PIXEL_ID = "YOUR_META_PIXEL_ID";
+
+const PIXEL_ID = import.meta.env.VITE_META_PIXEL_ID;
+
 
 export default function MetaPixel() {
     const location = useLocation();
 
+
     useEffect(() => {
-        if (window.fbq) return;
+        if (!PIXEL_ID || window.fbq) return;
+
 
         const script = document.createElement("script");
         script.innerHTML = `
@@ -24,16 +28,19 @@ export default function MetaPixel() {
     `;
         document.head.appendChild(script);
 
+
         const noscript = document.createElement("noscript");
         noscript.innerHTML = `<img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=${PIXEL_ID}&ev=PageView&noscript=1" />`;
         document.body.appendChild(noscript);
     }, []);
 
+
     useEffect(() => {
-        if (window.fbq) {
+        if (PIXEL_ID && window.fbq) {
             window.fbq("track", "PageView");
         }
     }, [location.pathname]);
+
 
     return null;
 }

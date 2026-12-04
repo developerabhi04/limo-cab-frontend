@@ -12,12 +12,14 @@ import Button from "../components/Button";
 import Seo from "../components/Seo";
 import NotFound from "./NotFound.jsx";
 
+import { BUSINESS } from "../data/business";
+
 import {
     findRouteBySlug,
     popularRouteGroups,
 } from "../data/popularRoutes";
 
-const SITE_URL = "https://www.limocabservice.com";
+const SITE_URL = BUSINESS.url;
 
 function serializeJsonLd(value) {
     return JSON.stringify(value).replace(/</g, "\\u003c");
@@ -403,14 +405,6 @@ export default function RouteLandingPage() {
                                             </Link>
                                         </li>
 
-                                        <li>
-                                            <Link
-                                                to="/sitemap"
-                                                className="font-semibold text-slate-600 hover:text-brand-orange"
-                                            >
-                                                All routes and website pages
-                                            </Link>
-                                        </li>
                                     </ul>
                                 </section>
 

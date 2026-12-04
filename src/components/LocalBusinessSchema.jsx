@@ -1,63 +1,49 @@
 import { Helmet } from "react-helmet-async";
+import { BUSINESS } from "../data/business";
 
+const SITE_URL = BUSINESS.url;
 
-const SITE_URL = (
-    import.meta.env.VITE_SITE_URL ||
-    "http://localhost:5173"
-).replace(/\/$/, "");
+// Drop empty values so no placeholder ever reaches the JSON-LD.
+function compact(obj) {
+    return Object.fromEntries(
+        Object.entries(obj).filter(
+            ([, value]) =>
+                value !== "" && value !== null && value !== undefined
+        )
+    );
+}
 
-
-/*
-  IMPORTANT:
-  Replace phone, email, address and social URLs with your
-  genuine business details before production deployment.
-*/
 const businessSchema = {
     "@context": "https://schema.org",
     "@type": "TaxiService",
     "@id": `${SITE_URL}/#business`,
-    name: "Limo Cab Service",
+    name: BUSINESS.name,
     url: SITE_URL,
     logo: `${SITE_URL}/logo.png`,
-    image: [
-        `${SITE_URL}/og-image.jpg`,
-    ],
+    image: [`${SITE_URL}/logo.png`],
     description:
         "Limo Cab Service provides local taxi rides, airport transfers, corporate travel and outstation cab services across Delhi NCR.",
 
-    telephone: "+91XXXXXXXXXX",
-    email: "your@email.com",
+    telephone: BUSINESS.phonePrimary,
+    email: BUSINESS.email,
 
     priceRange: "₹₹",
 
-    address: {
+    address: compact({
         "@type": "PostalAddress",
-        addressLocality: "Delhi NCR",
-        addressRegion: "Delhi and Haryana",
-        addressCountry: "IN",
-    },
+        streetAddress: BUSINESS.streetAddress,
+        addressLocality: BUSINESS.locality,
+        addressRegion: BUSINESS.region,
+        postalCode: BUSINESS.postalCode,
+        addressCountry: BUSINESS.country,
+    }),
 
     areaServed: [
-        {
-            "@type": "City",
-            name: "Delhi",
-        },
-        {
-            "@type": "City",
-            name: "Gurugram",
-        },
-        {
-            "@type": "City",
-            name: "Noida",
-        },
-        {
-            "@type": "City",
-            name: "Faridabad",
-        },
-        {
-            "@type": "AdministrativeArea",
-            name: "Delhi NCR",
-        },
+        { "@type": "City", name: "Delhi" },
+        { "@type": "City", name: "Gurugram" },
+        { "@type": "City", name: "Noida" },
+        { "@type": "City", name: "Faridabad" },
+        { "@type": "AdministrativeArea", name: "Delhi NCR" },
     ],
 
     openingHoursSpecification: [
@@ -120,16 +106,8 @@ const businessSchema = {
         ],
     },
 
-    sameAs: [
-        /*
-          Add only real business profile URLs, for example:
-          "https://www.facebook.com/your-real-page",
-          "https://www.instagram.com/your-real-page",
-          "https://www.linkedin.com/company/your-real-company",
-        */
-    ],
+    sameAs: [BUSINESS.googleProfile, ...BUSINESS.sameAs].filter(Boolean),
 };
-
 
 export default function LocalBusinessSchema() {
     return (

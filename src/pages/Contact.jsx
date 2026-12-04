@@ -10,6 +10,13 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import PageHeader from "../components/PageHeader";
 import { createContactMessage } from "../services/contactService";
+import {
+  BUSINESS,
+  telHref,
+  displayPhone,
+  fullAddress,
+} from "../data/business";
+
 
 const initialForm = {
   name: "",
@@ -18,6 +25,12 @@ const initialForm = {
   subject: "",
   message: "",
 };
+
+
+const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(
+  `${BUSINESS.name}, ${fullAddress}`
+)}&output=embed`;
+
 
 function FieldError({ id, message }) {
   return (
@@ -37,19 +50,23 @@ function FieldError({ id, message }) {
   );
 }
 
+
 export default function Contact() {
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+
   const updateField = (event) => {
     const { name, value } = event.target;
+
 
     setForm((currentForm) => ({
       ...currentForm,
       [name]: value,
     }));
+
 
     setErrors((currentErrors) => ({
       ...currentErrors,
@@ -57,12 +74,15 @@ export default function Contact() {
     }));
   };
 
+
   const validateForm = () => {
     const nextErrors = {};
+
 
     if (!form.name.trim()) {
       nextErrors.name = "Please enter your name.";
     }
+
 
     if (!form.phone.trim()) {
       nextErrors.phone = "Please enter your phone number.";
@@ -70,15 +90,18 @@ export default function Contact() {
       nextErrors.phone = "Please enter a valid phone number.";
     }
 
+
     if (!form.email.trim()) {
       nextErrors.email = "Please enter your email address.";
     } else if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) {
       nextErrors.email = "Please enter a valid email address.";
     }
 
+
     if (!form.subject.trim()) {
       nextErrors.subject = "Please select a subject.";
     }
+
 
     if (!form.message.trim()) {
       nextErrors.message = "Please enter your message.";
@@ -86,21 +109,27 @@ export default function Contact() {
       nextErrors.message = "Message must be at least 10 characters.";
     }
 
+
     return nextErrors;
   };
+
 
   const handleSubmit = async (event) => {
     event.preventDefault();
 
+
     const formErrors = validateForm();
+
 
     if (Object.keys(formErrors).length > 0) {
       setErrors(formErrors);
       return;
     }
 
+
     setIsSubmitting(true);
     setErrors({});
+
 
     const contactData = {
       name: form.name.trim(),
@@ -110,8 +139,10 @@ export default function Contact() {
       message: form.message.trim(),
     };
 
+
     try {
       await createContactMessage(contactData);
+
 
       setSubmitted(true);
       setForm(initialForm);
@@ -124,6 +155,7 @@ export default function Contact() {
     }
   };
 
+
   return (
     <>
       <PageHeader
@@ -131,6 +163,7 @@ export default function Contact() {
         title="Contact our team"
         description="Have a question, corporate requirement or special travel request? Our team is ready to help."
       />
+
 
       <section className="section-space">
         <div className="container-page">
@@ -147,77 +180,88 @@ export default function Contact() {
                   Get in touch
                 </p>
 
+
                 <h2 className="mt-4 text-3xl font-extrabold">
                   Let&apos;s plan your journey
                 </h2>
+
 
                 <p className="mt-5 leading-7 text-slate-300">
                   Contact us for local rides, airport transfers, outstation
                   trips, corporate travel, monthly rentals or luxury cars.
                 </p>
 
+
                 <div className="mt-8 space-y-5">
-                  <motion.a
-                    whileHover={{ x: 4 }}
-                    href="tel:+919711411542"
-                    className="group flex gap-4 transition hover:text-brand-gold"
-                  >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/5 text-brand-gold transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
+                  <div className="flex gap-4">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/5 text-brand-gold">
                       <Phone size={19} />
                     </span>
+
 
                     <span>
                       <span className="block text-xs text-slate-400">
                         Call us
                       </span>
-                      <span className="mt-1 block font-bold">
-                        +91 9711 411 542 || +91 8383 8989 94
-                      </span>
+                      <a
+                        href={telHref(BUSINESS.phonePrimary)}
+                        className="mt-1 block font-bold transition hover:text-brand-gold"
+                      >
+                        {displayPhone(BUSINESS.phonePrimary)}
+                      </a>
+                      <a
+                        href={telHref(BUSINESS.phoneSecondary)}
+                        className="mt-1 block font-bold transition hover:text-brand-gold"
+                      >
+                        {displayPhone(BUSINESS.phoneSecondary)}
+                      </a>
                     </span>
-                  </motion.a>
+                  </div>
+
 
                   <motion.a
                     whileHover={{ x: 4 }}
-                    href="mailto:limocabservice42@gmail.com"
+                    href={`mailto:${BUSINESS.email}`}
                     className="group flex gap-4 transition hover:text-brand-gold"
                   >
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/5 text-brand-gold transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
                       <Mail size={19} />
                     </span>
 
+
                     <span>
                       <span className="block text-xs text-slate-400">
                         Email us
                       </span>
                       <span className="mt-1 block break-all font-bold">
-                        limocabservice42@gmail.com
+                        {BUSINESS.email}
                       </span>
                     </span>
                   </motion.a>
+
 
                   <div className="flex gap-4">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/5 text-brand-gold">
                       <MapPin size={19} />
                     </span>
 
+
                     <span>
                       <span className="block text-xs text-slate-400">
                         Office address
                       </span>
                       <span className="mt-1 block font-bold leading-6">
-                        Plot No. 1622, DLF Phase IV,
-                        <br />
-                        Opposite Galleria Market,
-                        <br />
-                        Gurugram, Haryana 122002
+                        {fullAddress}
                       </span>
                     </span>
                   </div>
+
 
                   <div className="flex gap-4">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/5 text-brand-gold">
                       <Clock3 size={19} />
                     </span>
+
 
                     <span>
                       <span className="block text-xs text-slate-400">
@@ -231,10 +275,11 @@ export default function Contact() {
                 </div>
               </div>
 
+
               <div className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-soft">
                 <iframe
                   title="Limo Cab Service office location"
-                  src="https://www.google.com/maps?q=Galleria+Market+Gurugram&output=embed"
+                  src={mapSrc}
                   className="h-[320px] w-full border-0 sm:h-[380px]"
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
@@ -242,6 +287,7 @@ export default function Contact() {
                 />
               </div>
             </motion.div>
+
 
             <motion.div
               initial={{ opacity: 0, x: 30 }}
@@ -271,14 +317,17 @@ export default function Contact() {
                       <CheckCircle2 size={34} />
                     </motion.div>
 
+
                     <h2 className="mt-6 text-2xl font-extrabold text-brand-navy">
                       Message received
                     </h2>
+
 
                     <p className="mt-3 max-w-sm leading-7 text-slate-500">
                       Thank you for contacting Limo Cab Service. Our team will
                       contact you shortly.
                     </p>
+
 
                     <motion.button
                       whileHover={{ scale: 1.03 }}
@@ -303,15 +352,18 @@ export default function Contact() {
                         Send an enquiry
                       </p>
 
+
                       <h2 className="mt-3 text-3xl font-extrabold text-brand-navy">
                         How can we help?
                       </h2>
+
 
                       <p className="mt-3 leading-7 text-slate-500">
                         Fill out the form and our travel coordinator will get back
                         to you.
                       </p>
                     </div>
+
 
                     {errors.form && (
                       <motion.div
@@ -325,7 +377,6 @@ export default function Contact() {
                     )}
 
 
-
                     <form onSubmit={handleSubmit} className="mt-8 space-y-5">
                       <div className="grid gap-5 sm:grid-cols-2">
                         <div>
@@ -335,6 +386,7 @@ export default function Contact() {
                           >
                             Full name
                           </label>
+
 
                           <input
                             id="name"
@@ -351,8 +403,10 @@ export default function Contact() {
                             }
                           />
 
+
                           <FieldError id="name-error" message={errors.name} />
                         </div>
+
 
                         <div>
                           <label
@@ -361,6 +415,7 @@ export default function Contact() {
                           >
                             Phone number
                           </label>
+
 
                           <input
                             id="phone"
@@ -377,9 +432,11 @@ export default function Contact() {
                             }
                           />
 
+
                           <FieldError id="phone-error" message={errors.phone} />
                         </div>
                       </div>
+
 
                       <div className="grid gap-5 sm:grid-cols-2">
                         <div>
@@ -389,6 +446,7 @@ export default function Contact() {
                           >
                             Email address
                           </label>
+
 
                           <input
                             id="email"
@@ -405,8 +463,10 @@ export default function Contact() {
                             }
                           />
 
+
                           <FieldError id="email-error" message={errors.email} />
                         </div>
+
 
                         <div>
                           <label
@@ -415,6 +475,7 @@ export default function Contact() {
                           >
                             Subject
                           </label>
+
 
                           <select
                             id="subject"
@@ -443,9 +504,11 @@ export default function Contact() {
                             <option value="other">Other enquiry</option>
                           </select>
 
+
                           <FieldError id="subject-error" message={errors.subject} />
                         </div>
                       </div>
+
 
                       <div>
                         <label
@@ -454,6 +517,7 @@ export default function Contact() {
                         >
                           Your message
                         </label>
+
 
                         <textarea
                           id="message"
@@ -470,8 +534,10 @@ export default function Contact() {
                           }
                         />
 
+
                         <FieldError id="message-error" message={errors.message} />
                       </div>
+
 
                       <motion.button
                         whileHover={{ scale: isSubmitting ? 1 : 1.02 }}

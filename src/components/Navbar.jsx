@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import Button from "./Button";
+import { BUSINESS, telHref, displayPhone } from "../data/business";
+
 
 const links = [
   { label: "Home", to: "/" },
@@ -13,9 +15,11 @@ const links = [
   { label: "Contact", to: "/contact" },
 ];
 
+
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 12);
@@ -23,7 +27,9 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+
   const closeMenu = () => setOpen(false);
+
 
   return (
     <header
@@ -38,16 +44,18 @@ export default function Navbar() {
             Premium rides. Professional drivers. Reliable journeys.
           </p>
 
+
           <motion.a
             whileHover={{ scale: 1.05 }}
-            href="tel:+918383898994"
-            className="ml-auto flex items-center gap-2 font-semibold text-brand-[#FF6600] transition hover:text-brand-[#FF6600]/80"
+            href={telHref(BUSINESS.phonePrimary)}
+            className="ml-auto flex items-center gap-2 font-semibold text-brand-orange transition hover:text-orange-300"
           >
             <Phone size={14} />
-            +91 8383 8989 94
+            {displayPhone(BUSINESS.phonePrimary)}
           </motion.a>
         </div>
       </div>
+
 
       <div className="container-page flex h-[76px] items-center justify-between">
         <Link
@@ -62,16 +70,8 @@ export default function Navbar() {
             transition={{ type: "spring", stiffness: 300, damping: 14 }}
             className="h-16 w-13 rounded-xl object-contain"
           />
-
-          {/* <span className="leading-none">
-            <span className="block text-xl font-extrabold tracking-tight text-brand-navy">
-              LIMO<span className="text-brand-gold">CAB</span>
-            </span>
-            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-              Way of reliable
-            </span>
-          </span> */}
         </Link>
+
 
         <nav className="hidden items-center gap-7 lg:flex">
           {links.map((link) => (
@@ -98,9 +98,11 @@ export default function Navbar() {
           ))}
         </nav>
 
+
         <div className="hidden items-center gap-3 lg:flex">
           <Button to="/booking">Book a Cab</Button>
         </div>
+
 
         <button
           onClick={() => setOpen(!open)}
@@ -116,6 +118,7 @@ export default function Navbar() {
           </motion.span>
         </button>
       </div>
+
 
       <AnimatePresence>
         {open && (
@@ -148,6 +151,7 @@ export default function Navbar() {
                   </NavLink>
                 </motion.div>
               ))}
+
 
               <Button to="/booking" onClick={closeMenu} className="mt-2 justify-center">
                 Book a Cab

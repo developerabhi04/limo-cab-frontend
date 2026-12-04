@@ -7,6 +7,7 @@ import {
     Plane,
 } from "lucide-react";
 
+
 export const services = [
     {
         id: "airport-railway-pickup",
@@ -18,12 +19,12 @@ export const services = [
             "LimoCab provides dependable airport and railway station transfers across Delhi NCR. Whether you are arriving late at night, leaving for an early flight, travelling for work, or returning with your family, our team helps make your transfer simple and comfortable.",
         points: [
             "Flight and train pickup",
-            "Meet-and-greet support",
+            "Pickup coordination support",
             "Early morning availability",
         ],
         benefits: [
             {
-                title: "On-time pickup",
+                title: "Planned pickup",
                 text: "Pre-scheduled pickup planning helps you leave for your terminal or station on time.",
             },
             {
@@ -32,7 +33,7 @@ export const services = [
             },
             {
                 title: "Professional drivers",
-                text: "Travel with experienced, verified drivers who know Delhi NCR routes.",
+                text: "Travel with experienced drivers who know Delhi NCR routes.",
             },
         ],
         idealFor: [
@@ -137,7 +138,7 @@ export const services = [
             "Guest pickup and drop",
             "Corporate events",
             "Family functions",
-            "VIP and celebrity travel",
+            "Special occasion travel",
         ],
     },
     {
@@ -182,7 +183,7 @@ export const services = [
         shortTitle: "Luxury Cars",
         text: "Create a premium experience with executive sedans and chauffeur-driven luxury vehicles.",
         description:
-            "Make every journey feel special with LimoCab luxury car rental. Our premium chauffeur-driven options are suitable for executives, VIP guests, weddings, airport transfers, business meetings and important celebrations.",
+            "Make every journey feel special with LimoCab luxury car rental. Our premium chauffeur-driven options are suitable for executives, guests, weddings, airport transfers, business meetings and important celebrations.",
         points: [
             "Premium interiors",
             "Professional chauffeur",
@@ -195,18 +196,18 @@ export const services = [
             },
             {
                 title: "Professional chauffeur",
-                text: "A trained chauffeur helps deliver a more relaxed and dependable premium travel experience.",
+                text: "A professional chauffeur helps deliver a more relaxed and dependable premium travel experience.",
             },
             {
                 title: "Special occasion ready",
-                text: "Luxury vehicle options work well for weddings, events, VIP airport pickup and corporate use.",
+                text: "Luxury vehicle options work well for weddings, events, airport pickup and corporate use.",
             },
         ],
         idealFor: [
-            "VIP airport transfers",
+            "Airport transfers",
             "Corporate executives",
             "Weddings and receptions",
-            "Celebrity and guest travel",
+            "Guest travel",
             "Luxury events",
         ],
     },

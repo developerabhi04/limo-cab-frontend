@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "lint": "oxlint",
-    "build": "vite build"
+    "sitemap": "node src/scripts/generate-sitemap.mjs",
+    "build": "npm run sitemap && vite build"
   },
   "dependencies": {
     "framer-motion": "^13.2.0",

@@ -1,17 +1,16 @@
-// scripts/generate-sitemap.mjs
+// Generates public/sitemap.xml from real routes only.
+// Runs automatically before every build (npm run build).
+import { writeFileSync, mkdirSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-import {
-  mkdir,
-  writeFile,
-} from "node:fs/promises";
+import { SITE_URL, sitemapPaths } from "../data/siteDirectory.js";
 
-import {
-  SITE_URL,
-  sitemapPaths,
-} from "../src/data/siteDirectory.js";
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const outFile = resolve(__dirname, "../../public/sitemap.xml");
 
 function escapeXml(value) {
-  return String(value)
+  return value
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -19,34 +18,20 @@ function escapeXml(value) {
     .replace(/'/g, "&apos;");
 }
 
-const baseUrl = `${SITE_URL.replace(/\/+$/, "")}/`;
+const today = new Date().toISOString().slice(0, 10);
 
-const urls = sitemapPaths.map((path) => {
-  const absoluteUrl = new URL(path, baseUrl).href;
-
-  return [
-    "  <url>",
-    `    <loc>${escapeXml(absoluteUrl)}</loc>`,
-    "  </url>",
-  ].join("\n");
+const urls = [...new Set(sitemapPaths)].map((path) => {
+  const loc = path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}`;
+  return `  <url>\n    <loc>${escapeXml(loc)}</loc>\n    <lastmod>${today}</lastmod>\n  </url>`;
 });
 
-const xml = [
-  '<?xml version="1.0" encoding="UTF-8"?>',
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  ...urls,
-  "</urlset>",
-  "",
-].join("\n");
+const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.join("\n")}
+</urlset>
+`;
 
-await mkdir("public", { recursive: true });
+mkdirSync(dirname(outFile), { recursive: true });
+writeFileSync(outFile, xml, "utf8");
 
-await writeFile(
-  "public/sitemap.xml",
-  xml,
-  "utf8"
-);
-
-console.log(
-  `Generated sitemap.xml with ${sitemapPaths.length} URLs.`
-);
+console.log(`sitemap.xml written with ${urls.length} URLs`);

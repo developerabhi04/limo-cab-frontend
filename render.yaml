@@ -1,0 +1,65 @@
+services:
+  - type: web
+    runtime: static
+    name: limo-cab-frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://limo-cab-backend-fevf.onrender.com/api
+      - key: VITE_SITE_URL
+        value: https://limocabservice.com
+      - key: VITE_META_PIXEL_ID
+        sync: false
+    routes:
+      # merged duplicate page
+      - type: redirect
+        source: /gurgaon-taxi
+        destination: /gurgaon-taxi-service
+
+      # main SPA pages
+      - { type: rewrite, source: /about, destination: /index.html }
+      - { type: rewrite, source: /services, destination: /index.html }
+      - { type: rewrite, source: /services/*, destination: /index.html }
+      - { type: rewrite, source: /fleet, destination: /index.html }
+      - { type: rewrite, source: /fleet/*, destination: /index.html }
+      - { type: rewrite, source: /booking, destination: /index.html }
+      - { type: rewrite, source: /blogs, destination: /index.html }
+      - { type: rewrite, source: /blogs/*, destination: /index.html }
+      - { type: rewrite, source: /gallery, destination: /index.html }
+      - { type: rewrite, source: /contact, destination: /index.html }
+      - { type: rewrite, source: /privacy-policy, destination: /index.html }
+
+      # Delhi routes
+      - { type: rewrite, source: /delhi-to-agra-taxi, destination: /index.html }
+      - { type: rewrite, source: /delhi-to-haridwar-taxi, destination: /index.html }
+      - { type: rewrite, source: /delhi-to-nainital-taxi, destination: /index.html }
+      - { type: rewrite, source: /delhi-to-rishikesh-taxi, destination: /index.html }
+      - { type: rewrite, source: /delhi-to-mussoorie-taxi, destination: /index.html }
+      - { type: rewrite, source: /delhi-to-meerut-taxi, destination: /index.html }
+      - { type: rewrite, source: /delhi-to-panipat-taxi, destination: /index.html }
+      - { type: rewrite, source: /delhi-to-karnal-taxi, destination: /index.html }
+      - { type: rewrite, source: /delhi-to-kurukshetra-taxi, destination: /index.html }
+      - { type: rewrite, source: /delhi-to-mathura-taxi, destination: /index.html }
+      - { type: rewrite, source: /delhi-to-vrindavan-taxi, destination: /index.html }
+      - { type: rewrite, source: /delhi-to-aligarh-taxi, destination: /index.html }
+      - { type: rewrite, source: /delhi-to-alwar-taxi, destination: /index.html }
+      - { type: rewrite, source: /delhi-to-neemrana-taxi, destination: /index.html }
+      - { type: rewrite, source: /delhi-to-bharatpur-taxi, destination: /index.html }
+      - { type: rewrite, source: /delhi-to-rohtak-taxi, destination: /index.html }
+      - { type: rewrite, source: /delhi-to-rewari-taxi, destination: /index.html }
+
+      # Gurugram routes
+      - { type: rewrite, source: /gurugram-to-dehradun-taxi, destination: /index.html }
+      - { type: rewrite, source: /gurugram-to-agra-taxi, destination: /index.html }
+      - { type: rewrite, source: /gurugram-to-haridwar-taxi, destination: /index.html }
+      - { type: rewrite, source: /gurgaon-taxi-service, destination: /index.html }
+
+      # Noida routes
+      - { type: rewrite, source: /noida-to-agra-taxi, destination: /index.html }
+      - { type: rewrite, source: /noida-to-haridwar-taxi, destination: /index.html }
+      - { type: rewrite, source: /noida-to-nainital-taxi, destination: /index.html }
+      - { type: rewrite, source: /noida-to-rishikesh-taxi, destination: /index.html }
+      - { type: rewrite, source: /noida-to-patiala-taxi, destination: /index.html }
+
+      # NO "/*" catch-all

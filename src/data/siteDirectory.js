@@ -46,11 +46,24 @@ export const MAIN_PAGES = [
     description: "Contact our team about your travel requirements.",
   },
   {
-    title: "Route directory",
-    path: "/sitemap",
-    description: "Browse published routes and website pages.",
-  },
+    title: "Privacy policy",
+    path: "/privacy-policy",
+    description: "How we handle your information.",
+  }
 ];
+
+// Kept in sync with src/data/services.js. Hardcoded so the Node sitemap
+// script does not need to import React/lucide code.
+export const SERVICE_IDS = [
+  "airport-railway-pickup",
+  "corporate-taxi-service",
+  "outstation-cab-rental",
+  "events-weddings",
+  "monthly-car-rental",
+  "luxury-car-rental",
+];
+
+export const BLOG_PATHS = ["/blogs/travel-around-gurugram-without-car"];
 
 function clean(value) {
   return String(value || "").trim();
@@ -58,52 +71,6 @@ function clean(value) {
 
 function unique(values) {
   return [...new Set(values.map(clean).filter(Boolean))];
-}
-
-function buildKeywords(route) {
-  const pickup = clean(route.pickup);
-  const drop = clean(route.drop);
-
-  const subject =
-    pickup && drop
-      ? `${pickup} to ${drop}`
-      : clean(route.label) ||
-        route.slug.replace(/-/g, " ");
-
-  const suppliedKeywords = Array.isArray(route.keywords)
-    ? route.keywords
-    : [route.keywords];
-
-  return unique([
-    route.label,
-    route.seoTitle,
-    ...suppliedKeywords,
-
-    `${subject} taxi`,
-    `${subject} cab`,
-    `${subject} taxi service`,
-    `${subject} cab service`,
-    `${subject} taxi booking`,
-    `${subject} cab booking`,
-    `${subject} taxi enquiry`,
-    `${subject} cab enquiry`,
-    `${subject} taxi quote`,
-    `${subject} cab quote`,
-    `${subject} taxi fare enquiry`,
-    `${subject} cab fare enquiry`,
-    `${subject} taxi availability`,
-    `${subject} cab availability`,
-    `${subject} travel enquiry`,
-    `${subject} journey booking`,
-    `${subject} car booking enquiry`,
-    `${subject} vehicle booking enquiry`,
-    `${subject} pickup enquiry`,
-    `${subject} drop enquiry`,
-    `${subject} passenger travel`,
-    `${subject} trip planning`,
-    `${subject} route information`,
-    `${subject} Limo Cab Service`,
-  ]);
 }
 
 function buildDirectory() {
@@ -114,20 +81,17 @@ function buildDirectory() {
     : [];
 
   for (const group of groups) {
-    const routes = Array.isArray(group?.routes)
-      ? group.routes
-      : [];
+    const routes = Array.isArray(group?.routes) ? group.routes : [];
 
     for (const route of routes) {
       if (!route || typeof route.slug !== "string") {
         continue;
       }
 
-      const slug = route.slug
-        .trim()
-        .replace(/^\/+|\/+$/g, "");
+      const slug = route.slug.trim().replace(/^\/+|\/+$/g, "");
 
-      if (!slug || result.has(slug)) {
+      // gurgaon-taxi is merged into gurgaon-taxi-service (301 redirect)
+      if (!slug || slug === "gurgaon-taxi" || result.has(slug)) {
         continue;
       }
 
@@ -141,16 +105,6 @@ function buildDirectory() {
         clean(route.intro) ||
         "Share your journey details to enquire about availability and fare.";
 
-      const keywords = buildKeywords({
-        ...route,
-        slug,
-      });
-
-      const cities = unique([
-        route.pickup,
-        route.drop,
-      ]);
-
       result.set(slug, {
         slug,
         path: `/${slug}`,
@@ -158,24 +112,13 @@ function buildDirectory() {
         description,
         pickup: clean(route.pickup),
         drop: clean(route.drop),
-        cities,
-        keywords,
-
-        searchText: [
-          title,
-          description,
-          slug.replace(/-/g, " "),
-          ...cities,
-          ...keywords,
-        ]
-          .join(" ")
-          .toLowerCase(),
+        cities: unique([route.pickup, route.drop]),
       });
     }
   }
 
-  return [...result.values()].sort(
-    (a, b) => a.title.localeCompare(b.title, "en")
+  return [...result.values()].sort((a, b) =>
+    a.title.localeCompare(b.title, "en")
   );
 }
 
@@ -185,13 +128,10 @@ export const directoryCities = unique(
   directoryRoutes.flatMap((route) => route.cities)
 ).sort((a, b) => a.localeCompare(b, "en"));
 
-export const keywordCount = new Set(
-  directoryRoutes.flatMap((route) =>
-    route.keywords.map((keyword) => keyword.toLowerCase())
-  )
-).size;
-
+// Only real, rendering URLs go in the sitemap (about 44).
 export const sitemapPaths = unique([
   ...MAIN_PAGES.map((page) => page.path),
+  ...SERVICE_IDS.map((id) => `/services/${id}`),
+  ...BLOG_PATHS,
   ...directoryRoutes.map((route) => route.path),
 ]);

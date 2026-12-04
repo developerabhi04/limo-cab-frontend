@@ -4,6 +4,7 @@ import Button from "../components/Button";
 import PageHeader from "../components/PageHeader";
 import SectionTitle from "../components/SectionTitle";
 
+
 const values = [
   {
     icon: Target,
@@ -22,21 +23,27 @@ const values = [
   },
 ];
 
+
+// Only claims the owner can prove.
+// If a real Google rating or registration year can be shown, add it here with its source.
 const highlights = [
-  { value: "20+", label: "Years of service" },
-  { value: "25K+", label: "Rides completed" },
-  { value: "4.9★", label: "Average rating" },
+  { value: "24/7", label: "Bookings & support" },
+  { value: "Delhi NCR", label: "Local & outstation" },
+  { value: "6", label: "Vehicle types" },
 ];
+
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
   show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
 };
 
+
 const staggerContainer = {
   hidden: {},
   show: { transition: { staggerChildren: 0.12 } },
 };
+
 
 export default function About() {
   return (
@@ -46,6 +53,7 @@ export default function About() {
         title="Travel experts you can trust"
         description="We provide reliable transportation for individuals, families, businesses and travellers across Delhi NCR and beyond."
       />
+
 
       <section className="section-space">
         <div className="container-page grid items-center gap-12 lg:grid-cols-2">
@@ -60,11 +68,14 @@ export default function About() {
               <motion.img
                 whileHover={{ scale: 1.05 }}
                 transition={{ duration: 0.6 }}
-                src="https://content.jdmagicbox.com/v2/comp/delhi/f1/011pxx11.xx11.190316154502.p1f1/catalogue/limo-cab-service-dlf-city-phase-4-gurgaon-car-hire-28kji34np1.jpg"
+                src="https://res.cloudinary.com/sg4ddlhz/image/upload/v1791821360/WhatsApp_Image_2026-10-11_at_10.44.32_AM_1.jpg"
                 alt="Limo Cab vehicle"
+                loading="lazy"
+                decoding="async"
                 className="h-[460px] w-full object-cover"
               />
             </div>
+
 
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -90,6 +101,7 @@ export default function About() {
             </motion.div>
           </motion.div>
 
+
           <motion.div
             initial={{ opacity: 0, x: 40 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -101,9 +113,11 @@ export default function About() {
               About our company
             </p>
 
+
             <h2 className="text-3xl font-extrabold tracking-tight text-brand-navy sm:text-4xl">
-              Reliable rides since 2005
+              Reliable rides across Delhi NCR
             </h2>
+
 
             <p className="mt-5 leading-8 text-slate-500">
               Limo Cab Service was created to make private transport simple,
@@ -111,10 +125,12 @@ export default function About() {
               travel, corporate transportation, events and outstation journeys.
             </p>
 
+
             <p className="mt-4 leading-8 text-slate-500">
               Our team combines experienced drivers, well-maintained vehicles
               and responsive customer support so you can focus on your journey.
             </p>
+
 
             <div className="mt-7 space-y-3">
               {[
@@ -132,12 +148,14 @@ export default function About() {
               ))}
             </div>
 
+
             <Button to="/booking" className="mt-8">
               Plan your journey
             </Button>
           </motion.div>
         </div>
       </section>
+
 
       <section className="section-space bg-brand-cream">
         <div className="container-page">
@@ -146,6 +164,7 @@ export default function About() {
             title="Built around your comfort"
             description="Our service is designed around the needs of modern passengers and businesses."
           />
+
 
           <motion.div
             initial="hidden"
@@ -156,6 +175,7 @@ export default function About() {
           >
             {values.map((item) => {
               const Icon = item.icon;
+
 
               return (
                 <motion.div
@@ -177,6 +197,7 @@ export default function About() {
             })}
           </motion.div>
 
+
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -188,8 +209,8 @@ export default function About() {
               <ShieldCheck size={24} />
             </div>
             <p className="text-sm leading-6 text-slate-600">
-              Every Limo Cab driver is background-verified and trained, so
-              every ride comes with the same standard of safety and comfort.
+              Our drivers are experienced professionals, and we aim to give
+              every ride the same standard of safety and comfort.
             </p>
           </motion.div>
         </div>
